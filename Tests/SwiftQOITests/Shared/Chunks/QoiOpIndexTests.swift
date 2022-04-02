@@ -1,0 +1,21 @@
+import XCTest
+
+@testable import SwiftQOI
+
+class QoiOpIndexTests: XCTestCase {
+    func testWriteTo() throws {
+        let sut = QoiOpIndex(index: 19)
+
+        try assertChunkWrite(sut, [
+            0b00_010011
+        ])
+    }
+
+    func testWriteTo_63() throws {
+        let sut = QoiOpIndex(index: 63)
+
+        try assertChunkWrite(sut, [
+            0b00_111111,
+        ])
+    }
+}

@@ -1,0 +1,37 @@
+import Foundation
+
+struct QoiOpRgba: QoiChunkType {
+    var signature: UInt8 { QOI_OP_RGBA }
+
+    private var storage: UInt32
+
+    var red: UInt8 { UInt8((storage >> 24) & 0xFF) }
+    var green: UInt8 { UInt8((storage >> 16) & 0xFF) }
+    var blue: UInt8 { UInt8((storage >> 8) & 0xFF) }
+    var alpha: UInt8 { UInt8(storage & 0xFF) }
+
+    init(storage: UInt32) {
+        self.storage = storage
+    }
+
+    init(red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8) {
+        self.storage =
+            ((UInt32(red) << 24) & 0xFF000000) |
+            ((UInt32(green) << 16) & 0x00FF0000) |
+            ((UInt32(blue) << 8) & 0x0000FF00) |
+            (UInt32(alpha) & 0x000000FF)
+    }
+
+    func write(to stream: OutputStream) throws {
+        let expected = 5
+        let bytes: [UInt8] = [
+            QOI_OP_RGBA,
+        ] + storage.asBytesBigEndian
+        assert(bytes.count == expected, "bytes.count == expected")
+        let written = stream.write(bytes, maxLength: expected)
+        
+        if written != expected {
+            throw QoiError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
+        }
+    }
+}
