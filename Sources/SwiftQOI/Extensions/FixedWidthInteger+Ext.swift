@@ -12,7 +12,7 @@ extension FixedWidthInteger {
 
     /// Initializes this integer from a given buffer.
     ///
-    /// - precondition: ```offset + MemoryLayout<Self>.stride < bytes.count```
+    /// - precondition: `offset + MemoryLayout<Self>.stride < bytes.count`
     init(fromBytes bytes: UnsafeBufferPointer<UInt8>, offset: Int) {
         let stride = MemoryLayout<Self>.stride
         precondition(offset + stride < bytes.count)

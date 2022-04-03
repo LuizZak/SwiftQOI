@@ -22,4 +22,16 @@ class QoiOpLumaTests: XCTestCase {
         XCTAssertEqual(result.drDg, -6)
         XCTAssertEqual(result.dbDg, 5)
     }
+
+    func testUnsafeReadFrom() throws {
+        let result: QoiOpLuma = try assertStreamableUnsafeRead([
+            0, // Unrelated prefix to test offset parameter
+            0b10_001100,
+            0b0010_1101,
+        ], offset: 1)
+
+        XCTAssertEqual(result.diffGreen, -20)
+        XCTAssertEqual(result.drDg, -6)
+        XCTAssertEqual(result.dbDg, 5)
+    }
 }

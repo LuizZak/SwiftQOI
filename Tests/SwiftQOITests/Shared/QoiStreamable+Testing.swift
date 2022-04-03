@@ -43,3 +43,14 @@ func assertStreamableRead<T: QoiStreamable>(
 
     return try T.read(from: stream)
 }
+
+func assertStreamableUnsafeRead<T: QoiStreamable>(
+    _ bytes: [UInt8],
+    offset: Int = 0,
+    file: StaticString = #file,
+    line: UInt = #line
+) throws -> T {
+    try bytes.withUnsafeBufferPointer {
+        try T.unsafeRead(from: $0, offset: offset)
+    }
+}

@@ -26,4 +26,18 @@ class QoiOpRgbTests: XCTestCase {
         XCTAssertEqual(result.green, 0x23)
         XCTAssertEqual(result.blue, 0x45)
     }
+
+    func testUnsafeReadFrom() throws {
+        let result: QoiOpRgb = try assertStreamableUnsafeRead([
+            0, // Unrelated prefix to test offset parameter
+            0b11111111,
+            0x01,
+            0x23,
+            0x45,
+        ], offset: 1)
+
+        XCTAssertEqual(result.red, 0x01)
+        XCTAssertEqual(result.green, 0x23)
+        XCTAssertEqual(result.blue, 0x45)
+    }
 }

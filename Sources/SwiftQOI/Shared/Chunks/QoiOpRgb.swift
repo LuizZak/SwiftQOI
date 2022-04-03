@@ -48,4 +48,16 @@ struct QoiOpRgb: QoiChunkType {
             (UInt32(storage[3]) << 8)
         )
     }
+
+    /// - precondition: `offset + 4 <= bytes.count`
+    static func unsafeRead(from bytes: UnsafeBufferPointer<UInt8>, offset: Int) throws -> Self {
+        precondition(offset >= 0)
+        precondition(offset + 4 <= bytes.count)
+
+        return .init(storage:
+            (UInt32(bytes[offset + 1]) << 24) |
+            (UInt32(bytes[offset + 2]) << 16) |
+            (UInt32(bytes[offset + 3]) << 8)
+        ) 
+    }
 }

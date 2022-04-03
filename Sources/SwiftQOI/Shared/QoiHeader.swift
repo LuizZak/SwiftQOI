@@ -86,6 +86,18 @@ extension QoiHeader: QoiStreamable {
             )
         }
     }
+
+    /// - precondition: `offset + 14 <= bytes.count`
+    static func unsafeRead(from bytes: UnsafeBufferPointer<UInt8>, offset: Int) throws -> QoiHeader {
+        assert(offset + 14 <= bytes.count)
+
+        return .init(
+            width: UInt32(fromBytes: bytes, offset: offset + 4),
+            height: UInt32(fromBytes: bytes, offset: offset + 8),
+            channels: .init(rawValue: bytes[offset + 12]),
+            colorspace: .init(rawValue: bytes[offset + 13])
+        )
+    }
 }
 
 public extension QoiHeader {
