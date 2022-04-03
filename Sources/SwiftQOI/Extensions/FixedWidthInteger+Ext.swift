@@ -9,4 +9,21 @@ extension FixedWidthInteger {
             return Array(p)
         }
     }
+
+    /// Initializes this integer from a given buffer.
+    ///
+    /// - precondition: ```offset + MemoryLayout<Self>.stride < bytes.count```
+    init(fromBytes bytes: UnsafeBufferPointer<UInt8>, offset: Int) {
+        let stride = MemoryLayout<Self>.stride
+        precondition(offset + stride < bytes.count)
+
+        self = 0
+        let copied = withUnsafeMutableBytes(of: &self) { p in
+            bytes.copyBytes(to: p, from: offset..<(offset + stride))
+        }
+
+        assert(copied == stride)
+
+        self = Self(bigEndian: self)
+    }
 }

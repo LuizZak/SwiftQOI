@@ -22,6 +22,30 @@ class QoiHeaderTests: XCTestCase {
             0b0000_0001,
         ])
     }
+
+    func testReadFrom() throws {
+        let result = try assertHeaderRead([
+            // Magic bytes
+            0x71,
+            0x6F,
+            0x69,
+            0x66,
+            // Width (big endian)
+            0x00, 0x00, 0x00, 0x0C,
+            // Height (big endian)
+            0x00, 0x00, 0x00, 0x14,
+            // Channels
+            0b0000_0011,
+            // Colorspace
+            0b0000_0001,
+        ])
+
+        XCTAssert(result.magic == (0x71, 0x6F, 0x69, 0x66), "\(result.magic)")
+        XCTAssertEqual(result.width, 12)
+        XCTAssertEqual(result.height, 20)
+        XCTAssertEqual(result.channels, .rgb)
+        XCTAssertEqual(result.colorspace, .allLinear)
+    }
 }
 
 func assertHeaderWrite(
@@ -50,4 +74,18 @@ func assertHeaderWrite(
     let bytes: [UInt8] = .init(data)
 
     assertByteSequencesEqual(bytes, expected, file: file, line: line)
+}
+
+func assertHeaderRead(
+    _ expected: [UInt8],
+    file: StaticString = #file,
+    line: UInt = #line
+) throws -> QoiHeader {
+    let stream = InputStream(data: Data(expected))
+    stream.open()
+    defer {
+        stream.close()
+    }
+
+    return try QoiHeader.read(from: stream)
 }

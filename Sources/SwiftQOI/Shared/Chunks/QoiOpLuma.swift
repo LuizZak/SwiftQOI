@@ -6,10 +6,8 @@ struct QoiOpLuma: QoiChunkType {
     private var storage: UInt16
 
     private var bytes: (UInt8, UInt8) {
-        (
-            UInt8((storage >> 8) | 0xff),
-            UInt8(storage | 0xff)
-        )
+        let bytes = storage.asBytesBigEndian
+        return (bytes[0], bytes[1])
     }
 
     /// 6-bit green channel difference from the previous pixel -32..31
@@ -40,7 +38,7 @@ struct QoiOpLuma: QoiChunkType {
     init(bytes: (UInt8, UInt8)) {
         self.storage =
             ((UInt16(bytes.0) << 8) & 0xFF00) |
-            (UInt16(bytes.1) & 0x00FF)
+            ((UInt16(bytes.1) << 0) & 0x00FF)
     }
 
     /// - precondition: diffGreen ~= -32...31 && [drDg, dbDg] ~= -8...7
@@ -61,7 +59,19 @@ struct QoiOpLuma: QoiChunkType {
         let written = stream.write(storage.asBytesBigEndian, maxLength: expected)
         
         if written != expected {
-            throw QoiError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
+            throw QoiStreamError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
         }
+    }
+
+    static func read(from stream: InputStream) throws -> Self {
+        var storage: [UInt8] = [0, 0]
+        let expected = storage.count
+        let read = stream.read(&storage, maxLength: expected)
+
+        if read != expected {
+            throw QoiStreamError.chunkReadFailed("Expected to read \(expected) bytes but stream reported reading \(read).")
+        }
+
+        return .init(bytes: (storage[0], storage[1]))
     }
 }

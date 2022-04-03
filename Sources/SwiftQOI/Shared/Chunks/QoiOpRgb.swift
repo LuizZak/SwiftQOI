@@ -29,7 +29,23 @@ struct QoiOpRgb: QoiChunkType {
         let written = stream.write(bytes, maxLength: expected)
         
         if written != expected {
-            throw QoiError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
+            throw QoiStreamError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
         }
+    }
+
+    static func read(from stream: InputStream) throws -> Self {
+        var storage: [UInt8] = [0, 0, 0, 0]
+        let expected = storage.count
+        let read = stream.read(&storage, maxLength: expected)
+
+        if read != expected {
+            throw QoiStreamError.chunkReadFailed("Expected to read \(expected) bytes but stream reported reading \(read).")
+        }
+
+        return .init(storage: 
+            (UInt32(storage[1]) << 24) |
+            (UInt32(storage[2]) << 16) |
+            (UInt32(storage[3]) << 8)
+        )
     }
 }

@@ -13,4 +13,17 @@ class QoiOpRgbTests: XCTestCase {
             0x45,
         ])
     }
+
+    func testReadFrom() throws {
+        let result: QoiOpRgb = try assertChunkRead([
+            0b11111111,
+            0x01,
+            0x23,
+            0x45,
+        ])
+
+        XCTAssertEqual(result.red, 0x01)
+        XCTAssertEqual(result.green, 0x23)
+        XCTAssertEqual(result.blue, 0x45)
+    }
 }

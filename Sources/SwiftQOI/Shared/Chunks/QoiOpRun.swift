@@ -14,6 +14,10 @@ struct QoiOpRun: QoiChunkType {
         return (storage & 0b00111111) + 1
     }
 
+    init(storage: UInt8) {
+        self.storage = storage
+    }
+
     init(run: UInt8) {
         assert(run >= 1 && run <= 62, "run >= 1 && run <= 62")
 
@@ -25,7 +29,19 @@ struct QoiOpRun: QoiChunkType {
         let written = stream.write(storage.asBytesBigEndian, maxLength: expected)
         
         if written != expected {
-            throw QoiError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
+            throw QoiStreamError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
         }
+    }
+
+    static func read(from stream: InputStream) throws -> Self {
+        var storage: [UInt8] = [0]
+        let expected = storage.count
+        let read = stream.read(&storage, maxLength: expected)
+
+        if read != expected {
+            throw QoiStreamError.chunkReadFailed("Expected to read \(expected) bytes but stream reported reading \(read).")
+        }
+
+        return .init(storage: storage[0])
     }
 }

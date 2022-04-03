@@ -18,4 +18,12 @@ class QoiOpIndexTests: XCTestCase {
             0b00_111111,
         ])
     }
+
+    func testReadFrom() throws {
+        let result: QoiOpIndex = try assertChunkRead([
+            0b00_111111,
+        ])
+
+        XCTAssertEqual(result.index, 63)
+    }
 }

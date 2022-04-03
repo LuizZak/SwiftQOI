@@ -10,4 +10,14 @@ class QoiOpDiffTests: XCTestCase {
             0b01_000111,
         ])
     }
+
+    func testReadFrom() throws {
+        let result: QoiOpDiff = try assertChunkRead([
+            0b01_000111,
+        ])
+
+        XCTAssertEqual(result.dr, -2)
+        XCTAssertEqual(result.dg, -1)
+        XCTAssertEqual(result.db, 1)
+    }
 }

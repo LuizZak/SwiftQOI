@@ -10,6 +10,10 @@ struct QoiOpIndex: QoiChunkType {
         return storage & 0b00111111
     }
 
+    init(storage: UInt8) {
+        self.storage = storage
+    }
+
     /// - precondition: [index] ~= 0...63
     init(index: UInt8) {
         assert(index <= 63, "index <= 63")
@@ -22,7 +26,19 @@ struct QoiOpIndex: QoiChunkType {
         let written = stream.write(storage.asBytesBigEndian, maxLength: expected)
         
         if written != expected {
-            throw QoiError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
+            throw QoiStreamError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
         }
+    }
+
+    static func read(from stream: InputStream) throws -> Self {
+        var storage: [UInt8] = [0]
+        let expected = storage.count
+        let read = stream.read(&storage, maxLength: expected)
+
+        if read != expected {
+            throw QoiStreamError.chunkReadFailed("Expected to read \(expected) bytes but stream reported reading \(read).")
+        }
+
+        return .init(storage: storage[0])
     }
 }

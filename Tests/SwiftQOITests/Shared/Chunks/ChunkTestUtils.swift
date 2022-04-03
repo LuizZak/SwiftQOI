@@ -29,3 +29,17 @@ func assertChunkWrite(
 
     assertByteSequencesEqual(bytes, expected, file: file, line: line)
 }
+
+func assertChunkRead<T: QoiChunkType>(
+    _ bytes: [UInt8],
+    file: StaticString = #file,
+    line: UInt = #line
+) throws -> T {
+    let stream = InputStream(data: Data(bytes))
+    stream.open()
+    defer {
+        stream.close()
+    }
+
+    return try T.read(from: stream)
+}

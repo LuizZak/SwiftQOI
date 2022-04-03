@@ -51,14 +51,44 @@ public struct QoiHeader {
         written += stream.write([colorspace.rawValue], maxLength: 1)
         
         if written != expected {
-            throw QoiError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
+            throw QoiStreamError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
+        }
+    }
+
+    static func read(from stream: InputStream) throws -> Self {
+        var storage: [UInt8] = [
+            // Magic bytes
+            0, 0, 0, 0,
+            // Width (big endian)
+            0, 0, 0, 0,
+            // Height (big endian)
+            0, 0, 0, 0,
+            // Channels
+            0,
+            // Colorspace
+            0,
+        ]
+        let expected = storage.count
+        let read = stream.read(&storage, maxLength: expected)
+
+        if read != expected {
+            throw QoiStreamError.chunkReadFailed("Expected to read \(expected) bytes but stream reported reading \(read).")
+        }
+
+        return storage.withUnsafeBufferPointer { pointer in
+            return .init(
+                width: UInt32(fromBytes: pointer, offset: 4),
+                height: UInt32(fromBytes: pointer, offset: 8),
+                channels: .init(rawValue: storage[12]),
+                colorspace: .init(rawValue: storage[13])
+            )
         }
     }
 }
 
 public extension QoiHeader {
     /// Channels of a Qoi image.
-    struct Channels: RawRepresentable {
+    struct Channels: RawRepresentable, Hashable {
         public var rawValue: UInt8
 
         public init(rawValue: UInt8) {
@@ -73,7 +103,7 @@ public extension QoiHeader {
     }
 
     /// Color space of a Qoi image.
-    struct Colorspace: RawRepresentable {
+    struct Colorspace: RawRepresentable, Hashable {
         public var rawValue: UInt8
 
         public init(rawValue: UInt8) {
