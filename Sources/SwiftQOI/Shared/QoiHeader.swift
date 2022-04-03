@@ -31,7 +31,9 @@ public struct QoiHeader {
         self.channels = channels
         self.colorspace = colorspace
     }
+}
 
+extension QoiHeader: QoiStreamable {
     /// Writes the contents of this header to a given output stream.
     func write(to stream: OutputStream) throws {
         func _writeBytes(_ bytes: [UInt8]) -> Int {

@@ -6,7 +6,7 @@ class QoiOpRgbaTests: XCTestCase {
     func testWriteTo() throws {
         let sut = QoiOpRgba(red: 0x01, green: 0x23, blue: 0x45, alpha: 0x67)
 
-        try assertChunkWrite(sut, [
+        try assertStreamableWrite(sut, [
             0b11111111,
             0x01,
             0x23,
@@ -16,7 +16,7 @@ class QoiOpRgbaTests: XCTestCase {
     }
 
     func testReadFrom() throws {
-        let result: QoiOpRgba = try assertChunkRead([
+        let result: QoiOpRgba = try assertStreamableRead([
             0b11111111,
             0x01,
             0x23,

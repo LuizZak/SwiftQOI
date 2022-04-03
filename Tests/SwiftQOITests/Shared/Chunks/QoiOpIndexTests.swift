@@ -6,7 +6,7 @@ class QoiOpIndexTests: XCTestCase {
     func testWriteTo() throws {
         let sut = QoiOpIndex(index: 19)
 
-        try assertChunkWrite(sut, [
+        try assertStreamableWrite(sut, [
             0b00_010011
         ])
     }
@@ -14,13 +14,13 @@ class QoiOpIndexTests: XCTestCase {
     func testWriteTo_63() throws {
         let sut = QoiOpIndex(index: 63)
 
-        try assertChunkWrite(sut, [
+        try assertStreamableWrite(sut, [
             0b00_111111,
         ])
     }
 
     func testReadFrom() throws {
-        let result: QoiOpIndex = try assertChunkRead([
+        let result: QoiOpIndex = try assertStreamableRead([
             0b00_111111,
         ])
 

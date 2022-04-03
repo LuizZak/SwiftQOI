@@ -2,8 +2,8 @@ import XCTest
 
 @testable import SwiftQOI
 
-func assertChunkWrite(
-    _ chunk: QoiChunkType,
+func assertStreamableWrite(
+    _ object: QoiStreamable,
     _ expected: [UInt8],
     file: StaticString = #file,
     line: UInt = #line
@@ -14,7 +14,7 @@ func assertChunkWrite(
     }
     stream.open()
 
-    try chunk.write(to: stream)
+    try object.write(to: stream)
 
     guard let data = stream.property(forKey: .dataWrittenToMemoryStreamKey) as? Data else {
         XCTFail(
@@ -30,7 +30,7 @@ func assertChunkWrite(
     assertByteSequencesEqual(bytes, expected, file: file, line: line)
 }
 
-func assertChunkRead<T: QoiChunkType>(
+func assertStreamableRead<T: QoiStreamable>(
     _ bytes: [UInt8],
     file: StaticString = #file,
     line: UInt = #line

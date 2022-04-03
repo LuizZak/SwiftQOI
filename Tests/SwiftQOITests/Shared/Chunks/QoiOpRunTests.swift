@@ -6,7 +6,7 @@ class QoiOpRunTests: XCTestCase {
     func testWriteTo() throws {
         let sut = QoiOpRun(run: 19)
 
-        try assertChunkWrite(sut, [
+        try assertStreamableWrite(sut, [
             0b11_010010,
         ])
     }
@@ -14,13 +14,13 @@ class QoiOpRunTests: XCTestCase {
     func testWriteTo_62() throws {
         let sut = QoiOpRun(run: 62)
 
-        try assertChunkWrite(sut, [
+        try assertStreamableWrite(sut, [
             0b11_111101,
         ])
     }
 
     func testReadFrom() throws {
-        let result: QoiOpRun = try assertChunkRead([
+        let result: QoiOpRun = try assertStreamableRead([
             0b11_111101,
         ])
 

@@ -6,7 +6,7 @@ class QoiOpRgbTests: XCTestCase {
     func testWriteTo() throws {
         let sut = QoiOpRgb(red: 0x01, green: 0x23, blue: 0x45)
 
-        try assertChunkWrite(sut, [
+        try assertStreamableWrite(sut, [
             0b11111110,
             0x01,
             0x23,
@@ -15,7 +15,7 @@ class QoiOpRgbTests: XCTestCase {
     }
 
     func testReadFrom() throws {
-        let result: QoiOpRgb = try assertChunkRead([
+        let result: QoiOpRgb = try assertStreamableRead([
             0b11111111,
             0x01,
             0x23,
