@@ -5,6 +5,9 @@ protocol QoiStreamable {
     /// Requests that the contents of this object be written to a given stream.
     func write(to stream: OutputStream) throws
 
+    /// Requests that the contents of this object be written to a given Data object.
+    func write(to data: inout Data)
+
     /// Reads an instance of this object from a given input stream.
     static func read(from stream: InputStream) throws -> Self
 

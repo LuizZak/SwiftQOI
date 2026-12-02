@@ -1,10 +1,7 @@
 import Foundation
 
 public enum QoiDecoder {
-    static let opRgb: UInt8 = 0b1111_1110
-    static let opRgba: UInt8 = 0b1111_1111
-
-    /// Attempts to load a QOI image from a given data object synchronously.
+    /// Attempts to load a `QoiImage` from a given data object.
     public static func load(fromData data: Data) throws -> QoiImage {
         if data.count < MemoryLayout<QoiHeader>.size + MemoryLayout<QoiEndMarker>.size {
             throw Error.insufficientLength
@@ -39,7 +36,7 @@ public enum QoiDecoder {
             let currentByte = try stream.readByte()
 
             switch currentByte {
-            case opRgb:
+            case QoiStatics.opRgb:
                 previousPixel.red = try stream.readByte()
                 previousPixel.green = try stream.readByte()
                 previousPixel.blue = try stream.readByte()
@@ -49,7 +46,7 @@ public enum QoiDecoder {
 
                 index.store(previousPixel)
 
-            case opRgba:
+            case QoiStatics.opRgba:
                 previousPixel.red = try stream.readByte()
                 previousPixel.green = try stream.readByte()
                 previousPixel.blue = try stream.readByte()
@@ -64,8 +61,7 @@ public enum QoiDecoder {
                 let leadMask = currentByte & 0b1100_0000
 
                 switch leadMask {
-                // QOI_OP_INDEX
-                case 0b0000_0000:
+                case QoiStatics.opIndexMask:
                     let pixel = index.fetch(Int(currentByte))
 
                     pixels[pixelsProduced] = pixel
@@ -73,8 +69,7 @@ public enum QoiDecoder {
 
                     previousPixel = pixel
 
-                // QOI_OP_DIFF
-                case 0b0100_0000:
+                case QoiStatics.opDiffMask:
                     previousPixel.red   &+= ((currentByte >> 4) & 0b11) &- 2
                     previousPixel.green &+= ((currentByte >> 2) & 0b11) &- 2
                     previousPixel.blue  &+= ((currentByte     ) & 0b11) &- 2
@@ -84,8 +79,7 @@ public enum QoiDecoder {
 
                     index.store(previousPixel)
 
-                // QOI_OP_LUMA
-                case 0b1000_0000:
+                case QoiStatics.opLumaMask:
                     let next = try stream.readByte()
 
                     let gDiff = UInt8(currentByte & 0b0011_1111) &- 32
@@ -101,8 +95,7 @@ public enum QoiDecoder {
 
                     index.store(previousPixel)
 
-                // QOI_OP_RUN
-                case 0b1100_0000:
+                case QoiStatics.opRunMask:
                     let run = (currentByte & 0b0011_1111) + 1
 
                     for _ in 0..<run {

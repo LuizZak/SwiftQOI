@@ -3,6 +3,8 @@ import Foundation
 /// A padding structure of 8 bytes that suffixes every QOI image file.
 /// Is always `0x00_00_00_00_00_00_00_01`.
 struct QoiEndMarker: QoiStreamable {
+    static let size = 8
+
     let padding: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8) = (
         0x00,
         0x00,
@@ -23,6 +25,14 @@ struct QoiEndMarker: QoiStreamable {
 
         if result != 8 {
             throw QoiStreamError.chunkWriteFailed("Expected to write 8 bytes but wrote \(result)")
+        }
+    }
+
+    func write(to data: inout Data) {
+        withUnsafePointer(to: padding) { pointer in
+            pointer.withMemoryRebound(to: UInt8.self, capacity: 8) { pointer in
+                data.append(pointer, count: 8)
+            }
         }
     }
 

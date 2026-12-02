@@ -3,7 +3,7 @@ import LibPNG
 
 @testable import SwiftQOI
 
-final class SwiftQOITests: XCTestCase {
+final class QoiDecoderTests: XCTestCase {
     func testFixtures() throws {
         try assertImages(name: "dice")
         try assertImages(name: "kodim10")
@@ -43,16 +43,18 @@ final class SwiftQOITests: XCTestCase {
             return
         }
 
-        for i in 0..<flatQoiBytes.count {
-            if flatQoiBytes[i] != flatPngBytes[i] {
-                let pixelIndex = i / 4
-                let channelIndex = i % 4
+        if flatQoiBytes != flatPngBytes {
+            for i in 0..<flatQoiBytes.count {
+                if flatQoiBytes[i] != flatPngBytes[i] {
+                    let pixelIndex = i / 4
+                    let channelIndex = i % 4
 
-                let x = pixelIndex % Int(qoiImageData.width)
-                let y = pixelIndex / Int(qoiImageData.width)
+                    let x = pixelIndex % Int(qoiImageData.width)
+                    let y = pixelIndex / Int(qoiImageData.width)
 
-                XCTFail("\(nameWithoutExtension): Found byte at index \(i) (pixel: \(pixelIndex) (x: \(x), y: \(y)) channel: \(channelIndex)) that mismatch: (QOI: \(flatQoiBytes[i])) != (PNG: \(flatPngBytes[i]))")
-                return
+                    XCTFail("\(nameWithoutExtension): Found byte at index \(i) (pixel: \(pixelIndex) (x: \(x), y: \(y)) channel: \(channelIndex)) that mismatch: (QOI: \(flatQoiBytes[i])) != (PNG: \(flatPngBytes[i]))")
+                    return
+                }
             }
         }
     }

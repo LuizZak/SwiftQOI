@@ -2,6 +2,8 @@ import Foundation
 
 /// A Qoi image file header.
 public struct QoiHeader: Sendable {
+    public static let size = 14
+
     public typealias MagicBytes = (CUnsignedChar, CUnsignedChar, CUnsignedChar, CUnsignedChar)
 
     /// The recognized magic bytes for a QOI image format.
@@ -53,7 +55,6 @@ public struct QoiHeader: Sendable {
 }
 
 extension QoiHeader: QoiStreamable {
-    /// Writes the contents of this header to a given output stream.
     func write(to stream: OutputStream) throws {
         func _writeBytes(_ bytes: [UInt8]) -> Int {
             stream.write(bytes, maxLength: bytes.count)
@@ -74,6 +75,19 @@ extension QoiHeader: QoiStreamable {
         if written != expected {
             throw QoiStreamError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
         }
+    }
+
+    func write(to data: inout Data) {
+        withUnsafePointer(to: magic) { pointer in
+            pointer.withMemoryRebound(to: UInt8.self, capacity: 4) { pointer in
+                data.append(pointer, count: 4)
+            }
+        }
+
+        data.append(contentsOf: width.asBytesBigEndian)
+        data.append(contentsOf: height.asBytesBigEndian)
+        data.append(channels.rawValue)
+        data.append(colorspace.rawValue)
     }
 
     static func read(from stream: InputStream) throws -> Self {
