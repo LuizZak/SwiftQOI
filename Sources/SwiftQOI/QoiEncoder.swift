@@ -40,24 +40,24 @@ public enum QoiEncoder {
             }
 
             if workingPixel == previousPixel {
-                run += 1
+                run &+= 1
 
                 if run == 62 || pixelIndex == file.pixels.count - 1 {
-                    data.append(QoiStatics.opRunMask | (run - 1))
+                    data.append(QoiStatics.opRunMask | (run &- 1))
                     run = 0
                 }
             } else {
                 if run > 0 {
-                    data.append(QoiStatics.opRunMask | (run - 1))
+                    data.append(QoiStatics.opRunMask | (run &- 1))
                     run = 0
                 }
 
                 let indexHash = workingPixel.hash
 
-                if index[indexHash] == workingPixel {
+                if index[unchecked: indexHash] == workingPixel {
                     data.append(QoiStatics.opIndexMask | UInt8(truncatingIfNeeded: indexHash))
                 } else {
-                    index[workingPixel.hash] = workingPixel
+                    index[unchecked: workingPixel.hash] = workingPixel
 
                     if workingPixel.alpha == previousPixel.alpha {
                         let vr = Int8(bitPattern: workingPixel.red) &- Int8(bitPattern: previousPixel.red)

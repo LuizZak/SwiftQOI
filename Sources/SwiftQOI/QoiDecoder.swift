@@ -44,7 +44,7 @@ public enum QoiDecoder {
                 pixels[pixelsProduced] = previousPixel
                 pixelsProduced += 1
 
-                index[previousPixel.hash] = previousPixel
+                index[unchecked: previousPixel.hash] = previousPixel
 
             case QoiStatics.opRgba:
                 previousPixel.red = try stream.readByte()
@@ -55,14 +55,14 @@ public enum QoiDecoder {
                 pixels[pixelsProduced] = previousPixel
                 pixelsProduced += 1
 
-                index[previousPixel.hash] = previousPixel
+                index[unchecked: previousPixel.hash] = previousPixel
 
             default:
                 let leadMask = currentByte & 0b1100_0000
 
                 switch leadMask {
                 case QoiStatics.opIndexMask:
-                    let pixel = index[Int(currentByte)]
+                    let pixel = index[unchecked: Int(currentByte)]
 
                     pixels[pixelsProduced] = pixel
                     pixelsProduced += 1
@@ -77,7 +77,7 @@ public enum QoiDecoder {
                     pixels[pixelsProduced] = previousPixel
                     pixelsProduced += 1
 
-                    index[previousPixel.hash] = previousPixel
+                    index[unchecked: previousPixel.hash] = previousPixel
 
                 case QoiStatics.opLumaMask:
                     let next = try stream.readByte()
@@ -93,7 +93,7 @@ public enum QoiDecoder {
                     pixels[pixelsProduced] = previousPixel
                     pixelsProduced += 1
 
-                    index[previousPixel.hash] = previousPixel
+                    index[unchecked: previousPixel.hash] = previousPixel
 
                 case QoiStatics.opRunMask:
                     var run = (currentByte & 0b0011_1111) + 1
