@@ -66,10 +66,19 @@ public enum QoiEncoder {
                         let vg_r = vr &- vg
                         let vg_b = vb &- vg
 
-                        if vr > -3 && vr < 2 && vg > -3 && vg < 2 && vb > -3 && vb < 2 {
+                        if
+                            vr > -3 && vr < 2 &&
+                            vg > -3 && vg < 2 &&
+                            vb > -3 && vb < 2
+                        {
                             let info: UInt8 = (UInt8(vr + 2) << 4) | (UInt8(vg + 2) << 2) | (UInt8(vb + 2))
                             data.append(QoiStatics.opDiffMask | info)
-                        } else if vg_r > -9 && vg_r < 8 && vg > -33 && vg < 32 && vg_b > -9 && vg_b < 8 {
+                        }
+                        else if
+                            vg_r > -9 && vg_r < 8 &&
+                            vg > -33 && vg < 32 &&
+                            vg_b > -9 && vg_b < 8
+                        {
                             let lead: UInt8 = QoiStatics.opLumaMask | UInt8(vg + 32)
                             let trail: UInt8 = UInt8(vg_r + 8) << 4 | UInt8(vg_b + 8)
                             data.append(lead)
