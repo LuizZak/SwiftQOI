@@ -5,7 +5,7 @@ public enum QoiDecoder {
     static let opRgba: UInt8 = 0b1111_1111
 
     /// Attempts to load a QOI image from a given data object synchronously.
-    public static func load(fromData data: Data) throws -> QoiDecodedImage {
+    public static func load(fromData data: Data) throws -> QoiImage {
         if data.count < MemoryLayout<QoiHeader>.size + MemoryLayout<QoiEndMarker>.size {
             throw Error.insufficientLength
         }
@@ -118,7 +118,7 @@ public enum QoiDecoder {
 
         _=try stream.read(QoiEndMarker.self)
 
-        return QoiDecodedImage(pixels: pixels, width: header.width, height: header.height, channels: header.channels, colorspace: header.colorspace)
+        return QoiImage(pixels: pixels, width: header.width, height: header.height, channels: header.channels, colorspace: header.colorspace)
     }
 
     /// Represents an error produced by `QoiDecoder`.

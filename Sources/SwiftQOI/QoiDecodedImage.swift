@@ -1,5 +1,5 @@
 /// Packages the results of decoding a .qoi image.
-public struct QoiDecodedImage: Sendable {
+public struct QoiImage: Sendable {
     /// The list of pixels within this image.
     public var pixels: [QoiPixel]
 
