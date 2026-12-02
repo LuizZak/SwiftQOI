@@ -25,7 +25,7 @@ public enum QoiEncoder {
         var previousPixel = QoiPixel(red: 0, green: 0, blue: 0, alpha: 255)
         var workingPixel = previousPixel
         var run: UInt8 = 0
-        var index = PixelSeenList()
+        var index: [64 of QoiPixel] = .init(repeating: .init())
 
         for pixelIndex in 0..<file.pixels.count {
             let pixel = file.pixels[pixelIndex]
@@ -51,12 +51,12 @@ public enum QoiEncoder {
                     run = 0
                 }
 
-                let indexHash = PixelSeenList.indexPosition(for: workingPixel)
+                let indexHash = workingPixel.hash
 
-                if index.fetch(indexHash) == workingPixel {
+                if index[indexHash] == workingPixel {
                     data.append(QoiStatics.opIndexMask | UInt8(truncatingIfNeeded: indexHash))
                 } else {
-                    index.store(workingPixel)
+                    index[workingPixel.hash] = workingPixel
 
                     if workingPixel.alpha == previousPixel.alpha {
                         let vr = Int8(bitPattern: workingPixel.red) &- Int8(bitPattern: previousPixel.red)

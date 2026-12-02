@@ -15,6 +15,11 @@ public struct QoiPixel: Equatable, Codable, Sendable {
     /// - 0 = Fully transparent
     public var alpha: UInt8
 
+    /// Used during decoding/encoding
+    var hash: Int {
+        (Int(red) * 3 + Int(green) * 5 + Int(blue) * 7 + Int(alpha) * 11) & 63
+    }
+
     /// Initializes a zeroed-out pixel (red, green, blue, and alpha = 0)
     public init() {
         self.red = 0

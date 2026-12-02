@@ -30,7 +30,7 @@ public enum QoiDecoder {
         var pixelsProduced = 0
         var pixels: [QoiPixel] = Array(repeating: .init(), count: Int(pixelCount))
         var previousPixel = QoiPixel(red: 0, green: 0, blue: 0, alpha: 255)
-        var index = PixelSeenList()
+        var index: [64 of QoiPixel] = .init(repeating: .init())
 
         while pixelsProduced < pixelCount {
             let currentByte = try stream.readByte()
@@ -44,7 +44,7 @@ public enum QoiDecoder {
                 pixels[pixelsProduced] = previousPixel
                 pixelsProduced += 1
 
-                index.store(previousPixel)
+                index[previousPixel.hash] = previousPixel
 
             case QoiStatics.opRgba:
                 previousPixel.red = try stream.readByte()
@@ -55,14 +55,14 @@ public enum QoiDecoder {
                 pixels[pixelsProduced] = previousPixel
                 pixelsProduced += 1
 
-                index.store(previousPixel)
+                index[previousPixel.hash] = previousPixel
 
             default:
                 let leadMask = currentByte & 0b1100_0000
 
                 switch leadMask {
                 case QoiStatics.opIndexMask:
-                    let pixel = index.fetch(Int(currentByte))
+                    let pixel = index[Int(currentByte)]
 
                     pixels[pixelsProduced] = pixel
                     pixelsProduced += 1
@@ -77,7 +77,7 @@ public enum QoiDecoder {
                     pixels[pixelsProduced] = previousPixel
                     pixelsProduced += 1
 
-                    index.store(previousPixel)
+                    index[previousPixel.hash] = previousPixel
 
                 case QoiStatics.opLumaMask:
                     let next = try stream.readByte()
@@ -93,14 +93,15 @@ public enum QoiDecoder {
                     pixels[pixelsProduced] = previousPixel
                     pixelsProduced += 1
 
-                    index.store(previousPixel)
+                    index[previousPixel.hash] = previousPixel
 
                 case QoiStatics.opRunMask:
-                    let run = (currentByte & 0b0011_1111) + 1
+                    var run = (currentByte & 0b0011_1111) + 1
 
-                    for _ in 0..<run {
+                    while run > 0 {
                         pixels[pixelsProduced] = previousPixel
                         pixelsProduced += 1
+                        run -= 1
                     }
 
                 default:
