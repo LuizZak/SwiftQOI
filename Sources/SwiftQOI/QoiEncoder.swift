@@ -22,6 +22,7 @@ public enum QoiEncoder {
         let header = QoiHeader(width: file.width, height: file.height, channels: file.channels, colorspace: file.colorspace)
         header.write(to: &data)
 
+        let hasAlpha = file.channels == .rgba
         var previousPixel = QoiPixel(red: 0, green: 0, blue: 0, alpha: 255)
         var workingPixel = previousPixel
         var run: UInt8 = 0
@@ -34,7 +35,7 @@ public enum QoiEncoder {
             workingPixel.green = pixel.green
             workingPixel.blue = pixel.blue
 
-            if file.channels == .rgba {
+            if hasAlpha {
                 workingPixel.alpha = pixel.alpha
             }
 
