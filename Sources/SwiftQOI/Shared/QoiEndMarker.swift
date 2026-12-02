@@ -1,0 +1,56 @@
+import Foundation
+
+/// A padding structure of 8 bytes that suffixes every QOI image file.
+/// Is always `0x00_00_00_00_00_00_00_01`.
+struct QoiEndMarker: QoiStreamable {
+    let padding: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8) = (
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x01
+    )
+
+    func write(to stream: OutputStream) throws {
+        let result = withUnsafePointer(to: padding) { pointer in
+            pointer.withMemoryRebound(to: UInt8.self, capacity: 8) { pointer in
+                stream.write(pointer, maxLength: 8)
+            }
+        }
+
+        if result != 8 {
+            throw QoiStreamError.chunkWriteFailed("Expected to write 8 bytes but wrote \(result)")
+        }
+    }
+
+    static func read(from stream: InputStream) throws -> QoiEndMarker {
+        var bytes: [UInt8] = .init(repeating: 0, count: 8)
+        let length = stream.read(&bytes, maxLength: 8)
+
+        if length != 8 {
+            throw QoiStreamError.chunkReadFailed("Expected 8 bytes for end marker")
+        }
+        if bytes != [0, 0, 0, 0, 0, 0, 0, 1] {
+            throw QoiStreamError.chunkReadFailed("Expected end marker bytes, but found \(bytes) instead")
+        }
+
+        return QoiEndMarker()
+    }
+
+    static func unsafeRead(from bytes: UnsafeBufferPointer<UInt8>, offset: Int) throws -> (QoiEndMarker, bytesRead: Int) {
+        if bytes.count < offset + 8 {
+            throw QoiStreamError.chunkReadFailed("Stream too short for end marker")
+        }
+
+        let expected: [UInt8] = [0, 0, 0, 0, 0, 0, 0, 1]
+        let markerBytes = Array(bytes[offset..<(offset + 8)])
+        if markerBytes != expected {
+            throw QoiStreamError.chunkReadFailed("Expected end marker bytes, but found \(markerBytes) instead")
+        }
+
+        return (QoiEndMarker(), 8)
+    }
+}

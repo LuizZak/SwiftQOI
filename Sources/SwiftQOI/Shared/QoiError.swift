@@ -1,16 +1,16 @@
 /// An error raised by a QOI method.
 public enum QoiStreamError: Error, CustomStringConvertible {
     /// Writing a chunk to a stream failed.
-    case chunkWriteFailed(_ description: @autoclosure () -> String)
+    case chunkWriteFailed(_ description: String)
 
     /// Reading a chunk from a stream failed.
-    case chunkReadFailed(_ description: @autoclosure () -> String)
+    case chunkReadFailed(_ description: String)
 
     /// Writing a header to a stream failed.
-    case headerWriteFailed(_ description: @autoclosure () -> String)
+    case headerWriteFailed(_ description: String)
 
     /// Reading a header from a stream failed.
-    case headerReadFailed(_ description: @autoclosure () -> String)
+    case headerReadFailed(_ description: String)
 
     public var description: String {
         switch self {
@@ -18,8 +18,8 @@ public enum QoiStreamError: Error, CustomStringConvertible {
             .chunkReadFailed(let description),
             .headerWriteFailed(let description),
             .headerReadFailed(let description):
-            
-            return description()
+
+            return description
         }
     }
 }

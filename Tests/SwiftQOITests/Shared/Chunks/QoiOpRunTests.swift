@@ -28,11 +28,12 @@ class QoiOpRunTests: XCTestCase {
     }
 
     func testUnsafeReadFrom() throws {
-        let result: QoiOpRun = try assertStreamableUnsafeRead([
+        let (result, bytesRead) = try assertStreamableUnsafeRead(QoiOpRun.self, [
             0, // Unrelated prefix to test offset parameter
             0b11_111101,
         ], offset: 1)
 
+        XCTAssertEqual(bytesRead, 1)
         XCTAssertEqual(result.run, 62)
     }
 }

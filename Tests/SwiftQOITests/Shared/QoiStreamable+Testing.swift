@@ -45,11 +45,12 @@ func assertStreamableRead<T: QoiStreamable>(
 }
 
 func assertStreamableUnsafeRead<T: QoiStreamable>(
+    _ type: T.Type = T.self,
     _ bytes: [UInt8],
     offset: Int = 0,
     file: StaticString = #file,
     line: UInt = #line
-) throws -> T {
+) throws -> (T, bytesRead: Int) {
     try bytes.withUnsafeBufferPointer {
         try T.unsafeRead(from: $0, offset: offset)
     }

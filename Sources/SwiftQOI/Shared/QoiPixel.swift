@@ -1,5 +1,5 @@
 /// A 32-bit QOI image pixel.
-public struct QoiPixel: Equatable, Codable {
+public struct QoiPixel: Equatable, Codable, Sendable {
     /// Red channel.
     public var red: UInt8
 
@@ -23,7 +23,7 @@ public struct QoiPixel: Equatable, Codable {
         self.alpha = 0
     }
 
-    public init(red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8) {
+    public init(red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8 = 255) {
         self.red = red
         self.green = green
         self.blue = blue

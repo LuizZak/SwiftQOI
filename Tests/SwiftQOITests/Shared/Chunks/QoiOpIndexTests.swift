@@ -28,11 +28,12 @@ class QoiOpIndexTests: XCTestCase {
     }
 
     func testUnsafeReadFrom() throws {
-        let result: QoiOpIndex = try assertStreamableUnsafeRead([
+        let (result, bytesRead) = try assertStreamableUnsafeRead(QoiOpIndex.self, [
             0, // Unrelated prefix to test offset parameter
             0b00_111111,
         ], offset: 1)
 
+        XCTAssertEqual(bytesRead, 1)
         XCTAssertEqual(result.index, 63)
     }
 }

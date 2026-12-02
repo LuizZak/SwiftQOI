@@ -1,11 +1,59 @@
 import XCTest
+import LibPNG
+
 @testable import SwiftQOI
 
 final class SwiftQOITests: XCTestCase {
-    func testExample() throws {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct
-        // results.
-        XCTAssertEqual(SwiftQOI().text, "Hello, World!")
+    func testFixtures() throws {
+        try assertImages(name: "dice")
+        try assertImages(name: "kodim10")
+        try assertImages(name: "kodim23")
+        try assertImages(name: "qoi_logo")
+        try assertImages(name: "testcard_rgba")
+        try assertImages(name: "testcard")
+        try assertImages(name: "wikipedia_008")
+    }
+
+    // MARK: Test internals
+
+    private func assertImages(name nameWithoutExtension: String, file: StaticString = #file, line: UInt = #line) throws {
+        guard let qoiImagePath = Bundle.module.url(forResource: nameWithoutExtension, withExtension: "qoi") else {
+            XCTFail("No .qoi image found with name \(nameWithoutExtension)")
+            return
+        }
+        guard let pngImagePath = Bundle.module.url(forResource: nameWithoutExtension, withExtension: "png") else {
+            XCTFail("No .png image found with name \(nameWithoutExtension)")
+            return
+        }
+
+        print("Decoding \(nameWithoutExtension).qoi ...")
+
+        let qoiFileData = try Data(contentsOf: qoiImagePath)
+        let qoiImageData = try QoiDecoder.load(fromData: qoiFileData)
+        let pngImageData = try readPngFile(pngImagePath.path)
+
+        XCTAssertEqual(Int(qoiImageData.width), pngImageData.width)
+        XCTAssertEqual(Int(qoiImageData.height), pngImageData.height)
+
+        let flatQoiBytes: [UInt8] = qoiImageData.pixels.flatMap({ [$0.red, $0.green, $0.blue, $0.alpha] })
+        let flatPngBytes: [UInt8] = pngImageData.rows.flatMap({ $0 })
+
+        guard flatQoiBytes.count == flatPngBytes.count else {
+            XCTFail("\(nameWithoutExtension): Expected pixel byte count to be the same, but found (QOI bytes: \(flatQoiBytes.count)) != (PNG bytes: \(flatPngBytes.count))")
+            return
+        }
+
+        for i in 0..<flatQoiBytes.count {
+            if flatQoiBytes[i] != flatPngBytes[i] {
+                let pixelIndex = i / 4
+                let channelIndex = i % 4
+
+                let x = pixelIndex % Int(qoiImageData.width)
+                let y = pixelIndex / Int(qoiImageData.width)
+
+                XCTFail("\(nameWithoutExtension): Found byte at index \(i) (pixel: \(pixelIndex) (x: \(x), y: \(y)) channel: \(channelIndex)) that mismatch: (QOI: \(flatQoiBytes[i])) != (PNG: \(flatPngBytes[i]))")
+                return
+            }
+        }
     }
 }

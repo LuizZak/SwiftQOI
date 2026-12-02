@@ -48,7 +48,7 @@ class QoiHeaderTests: XCTestCase {
     }
 
     func testUnsafeReadFrom() throws {
-        let result: QoiHeader = try assertStreamableUnsafeRead([
+        let (result, bytesRead) = try assertStreamableUnsafeRead(QoiHeader.self, [
             0, // Unrelated prefix to test offset parameter
             // Magic bytes
             0x71,
@@ -65,6 +65,7 @@ class QoiHeaderTests: XCTestCase {
             0b0000_0001,
         ], offset: 1)
 
+        XCTAssertEqual(bytesRead, 14)
         XCTAssert(result.magic == (0x71, 0x6F, 0x69, 0x66), "\(result.magic)")
         XCTAssertEqual(result.width, 12)
         XCTAssertEqual(result.height, 20)

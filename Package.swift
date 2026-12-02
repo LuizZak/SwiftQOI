@@ -1,28 +1,41 @@
-// swift-tools-version: 5.6
-// The swift-tools-version declares the minimum version of Swift required to build this package.
-
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
     name: "SwiftQOI",
     products: [
-        // Products define the executables and libraries a package produces, and make them visible to other packages.
         .library(
             name: "SwiftQOI",
-            targets: ["SwiftQOI"]),
+            targets: ["SwiftQOI"]
+        ),
     ],
     dependencies: [
-        // Dependencies declare other packages that this package depends on.
-        // .package(url: /* package url */, from: "1.0.0"),
+        .package(url: "https://github.com/LuizZak/swift-libpng.git", branch: "master"),
     ],
     targets: [
-        // Targets are the basic building blocks of a package. A target can define a module or a test suite.
-        // Targets can depend on other targets in this package, and on products in packages this package depends on.
         .target(
             name: "SwiftQOI",
-            dependencies: []),
+            dependencies: []
+        ),
         .testTarget(
             name: "SwiftQOITests",
-            dependencies: ["SwiftQOI"]),
+            dependencies: ["SwiftQOI", .product(name: "LibPNG", package: "swift-libpng")],
+            resources: [
+                .copy("TestFixtureImages/dice.png"),
+                .copy("TestFixtureImages/dice.qoi"),
+                .copy("TestFixtureImages/kodim10.png"),
+                .copy("TestFixtureImages/kodim10.qoi"),
+                .copy("TestFixtureImages/kodim23.png"),
+                .copy("TestFixtureImages/kodim23.qoi"),
+                .copy("TestFixtureImages/qoi_logo.png"),
+                .copy("TestFixtureImages/qoi_logo.qoi"),
+                .copy("TestFixtureImages/testcard_rgba.png"),
+                .copy("TestFixtureImages/testcard_rgba.qoi"),
+                .copy("TestFixtureImages/testcard.png"),
+                .copy("TestFixtureImages/testcard.qoi"),
+                .copy("TestFixtureImages/wikipedia_008.png"),
+                .copy("TestFixtureImages/wikipedia_008.qoi"),
+            ]
+        ),
     ]
 )

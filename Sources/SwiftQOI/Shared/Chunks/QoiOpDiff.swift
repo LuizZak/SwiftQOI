@@ -63,10 +63,10 @@ struct QoiOpDiff: QoiChunkType {
     }
 
     /// - precondition: `offset + 1 <= bytes.count`
-    static func unsafeRead(from bytes: UnsafeBufferPointer<UInt8>, offset: Int) throws -> Self {
+    static func unsafeRead(from bytes: UnsafeBufferPointer<UInt8>, offset: Int) throws -> (Self, bytesRead: Int) {
         precondition(offset >= 0)
         precondition(offset + 1 <= bytes.count)
 
-        return .init(storage: bytes[offset])
+        return (.init(storage: bytes[offset]), 1)
     }
 }

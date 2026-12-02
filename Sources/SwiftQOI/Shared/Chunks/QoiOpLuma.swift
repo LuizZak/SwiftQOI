@@ -76,10 +76,10 @@ struct QoiOpLuma: QoiChunkType {
     }
 
     /// - precondition: `offset + 2 <= bytes.count`
-    static func unsafeRead(from bytes: UnsafeBufferPointer<UInt8>, offset: Int) throws -> Self {
+    static func unsafeRead(from bytes: UnsafeBufferPointer<UInt8>, offset: Int) throws -> (Self, bytesRead: Int) {
         precondition(offset >= 0)
         precondition(offset + 2 <= bytes.count)
 
-        return .init(bytes: (bytes[offset], bytes[offset + 1]))
+        return (.init(bytes: (bytes[offset], bytes[offset + 1])), 2)
     }
 }
