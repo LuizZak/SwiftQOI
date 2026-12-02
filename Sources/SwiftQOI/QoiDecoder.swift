@@ -82,9 +82,9 @@ public enum QoiDecoder {
                 case QoiStatics.opLumaMask:
                     let next = try stream.readByte()
 
-                    let gDiff = UInt8(currentByte & 0b0011_1111) &- 32
-                    let drDg = (next >> 4) & 0b1111
-                    let dbDg = (next     ) & 0b1111
+                    let gDiff = (currentByte & 0b0011_1111) &- 32
+                    let drDg  = (next >> 4) & 0b1111
+                    let dbDg  = (next     ) & 0b1111
 
                     previousPixel.red   &+= gDiff &- 8 &+ drDg
                     previousPixel.green &+= gDiff
