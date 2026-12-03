@@ -25,7 +25,7 @@ final class QoiEncoderTests: XCTestCase {
         print("Decoding \(nameWithoutExtension).qoi ...")
 
         let qoiFileData = try Data(contentsOf: qoiImagePath)
-        let qoiImageData = try QoiDecoder.load(fromData: qoiFileData)
+        let qoiImageData = try QoiDecoder.decode(fromData: qoiFileData)
 
         print("Re-encoding \(nameWithoutExtension).qoi ...")
 
