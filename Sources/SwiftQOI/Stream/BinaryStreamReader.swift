@@ -28,7 +28,7 @@ final class BinaryStreamReader {
     ///
     /// Seeks pointing to the exact end of the stream are allowed but reads from
     /// that point onwards will throw errors.
-    func seek(_ position: Data.Index) throws {
+    func seek(_ position: Data.Index) throws(Error) {
         if position < 0 || position > data.endIndex {
             throw Error.positionOutOfBounds
         }
@@ -42,7 +42,7 @@ final class BinaryStreamReader {
     /// `numberOfBytes` must be a positive value, >= 0.
     ///
     /// - precondition: `numberOfBytes >= 0`
-    func advance(_ numberOfBytes: Int) throws {
+    func advance(_ numberOfBytes: Int) throws(Error) {
         if position + numberOfBytes > data.endIndex {
             throw Error.positionOutOfBounds
         }
@@ -56,7 +56,7 @@ final class BinaryStreamReader {
     ///
     /// If the length of the type extends past the end of the stream, an
     /// `Error.positionOutOfBounds` error is thrown.
-    func read<T: FixedWidthInteger>(_ type: T.Type = T.self) throws -> T {
+    func read<T: FixedWidthInteger>(_ type: T.Type = T.self) throws(Error) -> T {
         let size = MemoryLayout<T>.size
         try ensureCanReadLength(size)
         defer {
@@ -80,7 +80,7 @@ final class BinaryStreamReader {
         return result
     }
 
-    func readByte() throws -> UInt8 {
+    func readByte() throws(Error) -> UInt8 {
         guard position < data.count else {
             throw Error.positionOutOfBounds
         }
@@ -91,7 +91,7 @@ final class BinaryStreamReader {
     /// Raises an `Error.positionOutOfBounds` error if the current stream position
     /// cannot read the given length of bytes without passing out of bounds of the
     /// underlying data object.
-    private func ensureCanReadLength(_ length: Int) throws {
+    private func ensureCanReadLength(_ length: Int) throws(Error) {
         if self.position + length > self.length {
             throw Error.positionOutOfBounds
         }
