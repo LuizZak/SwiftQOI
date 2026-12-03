@@ -14,6 +14,27 @@ final class QoiEncoderTests: XCTestCase {
         try assertEncoding("wikipedia_008")
     }
 
+    func testPerformance() throws {
+        let images: [QoiImage] = try [
+            decodeTestImage("dice"),
+            decodeTestImage("kodim10"),
+            decodeTestImage("kodim23"),
+            decodeTestImage("qoi_logo"),
+            decodeTestImage("testcard_rgba"),
+            decodeTestImage("testcard"),
+            decodeTestImage("wikipedia_008"),
+        ]
+
+        measure {
+            do {
+                for image in images {
+                    _ = try QoiEncoder.encode(image)
+                }
+            } catch {
+            }
+        }
+    }
+
     // MARK: Test internals
 
     private func assertEncoding(_ nameWithoutExtension: String, file: StaticString = #file, line: UInt = #line) throws {
@@ -32,5 +53,12 @@ final class QoiEncoderTests: XCTestCase {
         let result = try QoiEncoder.encode(qoiImageData)
 
         XCTAssertTrue(qoiFileData.elementsEqual(result), "Expected encoding to match decoded data")
+    }
+
+    private func decodeTestImage(_ nameWithoutExtension: String) throws -> QoiImage {
+        let qoiImagePath = try XCTUnwrap(Bundle.module.url(forResource: nameWithoutExtension, withExtension: "qoi"))
+
+        let qoiFileData = try Data(contentsOf: qoiImagePath)
+        return try QoiDecoder.decode(fromData: qoiFileData)
     }
 }
