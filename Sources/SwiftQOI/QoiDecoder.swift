@@ -2,7 +2,7 @@ import Foundation
 
 public enum QoiDecoder {
     /// Attempts to load a `QoiImage` from a given data object.
-    public static func load(fromData data: Data) throws -> QoiImage {
+    public static func decode(fromData data: Data) throws -> QoiImage {
         if data.count < MemoryLayout<QoiHeader>.size + MemoryLayout<QoiEndMarker>.size {
             throw Error.insufficientLength
         }

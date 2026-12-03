@@ -29,7 +29,7 @@ final class QoiDecoderTests: XCTestCase {
         print("Decoding \(nameWithoutExtension).qoi ...")
 
         let qoiFileData = try Data(contentsOf: qoiImagePath)
-        let qoiImageData = try QoiDecoder.load(fromData: qoiFileData)
+        let qoiImageData = try QoiDecoder.decode(fromData: qoiFileData)
         let pngImageData = try readPngFile(pngImagePath.path)
 
         XCTAssertEqual(Int(qoiImageData.width), pngImageData.width)
