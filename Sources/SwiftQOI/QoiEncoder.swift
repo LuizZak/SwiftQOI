@@ -47,7 +47,7 @@ public enum QoiEncoder {
             if workingPixel == previousPixel {
                 run &+= 1
 
-                if run == 62 || pixelIndex == file.pixels.count - 1 {
+                if run == 62 {
                     data.append(QoiStatics.opRunMask | (run &- 1))
                     run = 0
                 }
@@ -115,6 +115,11 @@ public enum QoiEncoder {
             }
 
             previousPixel = workingPixel
+        }
+
+        if run > 0 {
+            data.append(QoiStatics.opRunMask | (run &- 1))
+            run = 0
         }
 
         let endMarker = QoiEndMarker()
