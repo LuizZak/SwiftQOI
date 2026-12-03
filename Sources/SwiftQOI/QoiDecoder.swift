@@ -32,6 +32,8 @@ public enum QoiDecoder {
         var previousPixel = QoiPixel(red: 0, green: 0, blue: 0, alpha: 255)
         var index: [64 of QoiPixel] = .init(repeating: .init())
 
+        index[previousPixel.hash] = previousPixel
+
         try pixels.withUnsafeMutableBufferPointer { pixels in
             while pixelsProduced < pixelCount {
                 let currentByte = try stream.readByte()
@@ -97,7 +99,8 @@ public enum QoiDecoder {
                         index[unchecked: previousPixel.hash] = previousPixel
 
                     default:
-                        var run = currentByte &- 0b1011_1111 // Equivalent to: (currentByte & 0b0011_1111) + 1
+                        var run = Int(currentByte &- 0b1011_1111) // Equivalent to: (currentByte & 0b0011_1111) + 1
+                        run = min(run, Int(pixelCount) - pixelsProduced)
 
                         while run > 0 {
                             pixels[pixelsProduced] = previousPixel

@@ -81,7 +81,9 @@ final class BinaryStreamReader {
     }
 
     func readByte() throws -> UInt8 {
-        try ensureCanReadLength(1)
+        guard position < data.count else {
+            throw Error.positionOutOfBounds
+        }
         defer { position += 1 }
         return data[position]
     }
