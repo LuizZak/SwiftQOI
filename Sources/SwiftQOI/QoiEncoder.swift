@@ -64,31 +64,40 @@ public enum QoiEncoder {
                 } else {
                     index[unchecked: workingPixel.hash] = workingPixel
 
+                    // Fast pixel diff checking path is based on: https://github.com/aldanor/qoi-rust/blob/81c14c4b637c326a801e40701460b654d46e8fbe/src/pixel.rs#L143
                     if workingPixel.alpha == previousPixel.alpha {
-                        let vr = Int8(bitPattern: workingPixel.red) &- Int8(bitPattern: previousPixel.red)
-                        let vg = Int8(bitPattern: workingPixel.green) &- Int8(bitPattern: previousPixel.green)
-                        let vb = Int8(bitPattern: workingPixel.blue) &- Int8(bitPattern: previousPixel.blue)
+                        let vg = workingPixel.green &- previousPixel.green
+                        let vg_32 = vg &+ 32
 
-                        let vg_r = vr &- vg
-                        let vg_b = vb &- vg
+                        if vg_32 | 63 == 63 {
+                            let vr = workingPixel.red &- previousPixel.red
+                            let vb = workingPixel.blue &- previousPixel.blue
 
-                        if
-                            vr > -3 && vr < 2 &&
-                            vg > -3 && vg < 2 &&
-                            vb > -3 && vb < 2
-                        {
-                            let info: UInt8 = (UInt8(vr + 2) << 4) | (UInt8(vg + 2) << 2) | (UInt8(vb + 2))
-                            data.append(QoiStatics.opDiffMask | info)
-                        }
-                        else if
-                            vg_r > -9 && vg_r < 8 &&
-                            vg > -33 && vg < 32 &&
-                            vg_b > -9 && vg_b < 8
-                        {
-                            let lead: UInt8 = QoiStatics.opLumaMask | UInt8(vg + 32)
-                            let trail: UInt8 = UInt8(vg_r + 8) << 4 | UInt8(vg_b + 8)
-                            data.append(lead)
-                            data.append(trail)
+                            let vg_r = vr &- vg
+                            let vg_b = vb &- vg
+
+                            let (vr_2, vg_2, vb_2) = (vr &+ 2, vg &+ 2, vb &+ 2)
+
+                            if vr_2 | vg_2 | vb_2 | 3 == 3 {
+                                let info: UInt8 = (vr_2 << 4) | (vg_2 << 2) | vb_2
+
+                                data.append(QoiStatics.opDiffMask | info)
+                            } else {
+                                let (vg_r_8, vg_b_8) = (vg_r &+ 8, vg_b &+ 8)
+
+                                if vg_r_8 | vg_b_8 | 15 == 15 {
+                                    let lead: UInt8 = QoiStatics.opLumaMask | vg_32
+                                    let trail: UInt8 = vg_r_8 << 4 | vg_b_8
+
+                                    data.append(lead)
+                                    data.append(trail)
+                                } else {
+                                    data.append(QoiStatics.opRgb)
+                                    data.append(workingPixel.red)
+                                    data.append(workingPixel.green)
+                                    data.append(workingPixel.blue)
+                                }
+                            }
                         } else {
                             data.append(QoiStatics.opRgb)
                             data.append(workingPixel.red)
