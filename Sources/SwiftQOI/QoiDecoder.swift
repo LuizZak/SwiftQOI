@@ -95,7 +95,7 @@ public enum QoiDecoder {
 
                     index[unchecked: previousPixel.hash] = previousPixel
 
-                case QoiStatics.opRunMask:
+                default:
                     var run = currentByte &- 0b1011_1111 // Equivalent to: (currentByte & 0b0011_1111) + 1
 
                     while run > 0 {
@@ -103,9 +103,6 @@ public enum QoiDecoder {
                         pixelsProduced &+= 1
                         run -= 1
                     }
-
-                default:
-                    fatalError("Unreachable branch unexpectedly reached")
                 }
             }
         }
