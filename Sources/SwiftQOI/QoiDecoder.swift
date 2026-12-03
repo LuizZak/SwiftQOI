@@ -42,7 +42,7 @@ public enum QoiDecoder {
                 previousPixel.blue = try stream.readByte()
 
                 pixels[pixelsProduced] = previousPixel
-                pixelsProduced += 1
+                pixelsProduced &+= 1
 
                 index[unchecked: previousPixel.hash] = previousPixel
 
@@ -53,7 +53,7 @@ public enum QoiDecoder {
                 previousPixel.alpha = try stream.readByte()
 
                 pixels[pixelsProduced] = previousPixel
-                pixelsProduced += 1
+                pixelsProduced &+= 1
 
                 index[unchecked: previousPixel.hash] = previousPixel
 
@@ -65,7 +65,7 @@ public enum QoiDecoder {
                     let pixel = index[unchecked: Int(currentByte)]
 
                     pixels[pixelsProduced] = pixel
-                    pixelsProduced += 1
+                    pixelsProduced &+= 1
 
                     previousPixel = pixel
 
@@ -75,7 +75,7 @@ public enum QoiDecoder {
                     previousPixel.blue  &+= ((currentByte     ) & 0b11) &- 2
 
                     pixels[pixelsProduced] = previousPixel
-                    pixelsProduced += 1
+                    pixelsProduced &+= 1
 
                     index[unchecked: previousPixel.hash] = previousPixel
 
@@ -91,7 +91,7 @@ public enum QoiDecoder {
                     previousPixel.blue  &+= gDiff &- 8 &+ dbDg
 
                     pixels[pixelsProduced] = previousPixel
-                    pixelsProduced += 1
+                    pixelsProduced &+= 1
 
                     index[unchecked: previousPixel.hash] = previousPixel
 
@@ -100,7 +100,7 @@ public enum QoiDecoder {
 
                     while run > 0 {
                         pixels[pixelsProduced] = previousPixel
-                        pixelsProduced += 1
+                        pixelsProduced &+= 1
                         run -= 1
                     }
 
