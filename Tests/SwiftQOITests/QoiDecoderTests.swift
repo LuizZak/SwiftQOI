@@ -14,6 +14,21 @@ final class QoiDecoderTests: XCTestCase {
         try assertImages(name: "wikipedia_008")
     }
 
+    func testPerformance() throws {
+        measure {
+            do {
+                try decode(name: "dice")
+                try decode(name: "kodim10")
+                try decode(name: "kodim23")
+                try decode(name: "qoi_logo")
+                try decode(name: "testcard_rgba")
+                try decode(name: "testcard")
+                try decode(name: "wikipedia_008")
+            } catch {
+            }
+        }
+    }
+
     // MARK: Test internals
 
     private func assertImages(name nameWithoutExtension: String, file: StaticString = #file, line: UInt = #line) throws {
@@ -57,5 +72,15 @@ final class QoiDecoderTests: XCTestCase {
                 }
             }
         }
+    }
+
+    private func decode(name nameWithoutExtension: String) throws {
+        guard let qoiImagePath = Bundle.module.url(forResource: nameWithoutExtension, withExtension: "qoi") else {
+            XCTFail("No .qoi image found with name \(nameWithoutExtension)")
+            return
+        }
+
+        let qoiFileData = try Data(contentsOf: qoiImagePath)
+        _ = try QoiDecoder.decode(fromData: qoiFileData)
     }
 }
