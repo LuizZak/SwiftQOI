@@ -16,5 +16,5 @@ Encoding:
 
 ```swift
 let image: QoiImage = ...
-let data: Data = try QoiEncoder.encode(data)
+let data: Data = try QoiEncoder.encode(image)
 ```
