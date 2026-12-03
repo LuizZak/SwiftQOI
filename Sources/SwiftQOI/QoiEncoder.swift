@@ -62,7 +62,7 @@ public enum QoiEncoder {
                 if index[unchecked: indexHash] == workingPixel {
                     data.append(QoiStatics.opIndexMask | UInt8(truncatingIfNeeded: indexHash))
                 } else {
-                    index[unchecked: workingPixel.hash] = workingPixel
+                    index[unchecked: indexHash] = workingPixel
 
                     // Fast pixel diff checking path is based on: https://github.com/aldanor/qoi-rust/blob/81c14c4b637c326a801e40701460b654d46e8fbe/src/pixel.rs#L143
                     if workingPixel.alpha == previousPixel.alpha {
