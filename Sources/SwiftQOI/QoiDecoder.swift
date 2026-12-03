@@ -14,16 +14,16 @@ public enum QoiDecoder {
             throw Error.incorrectMagicBytes
         }
         if header.width == 0 {
-            throw Error.unexpectedValue("width == 0")
+            throw Error.unexpectedValue("Width must be greater than zero")
         }
         if header.height == 0 {
-            throw Error.unexpectedValue("height == 0")
+            throw Error.unexpectedValue("Height must be greater than zero")
         }
         if !QoiHeader.Channels.allCases.contains(header.channels) {
-            throw Error.unexpectedValue("unknown channel value \(header.channels.rawValue)")
+            throw Error.unexpectedValue("Unknown channel value \(header.channels.rawValue)")
         }
         if !QoiHeader.Colorspace.allCases.contains(header.colorspace) {
-            throw Error.unexpectedValue("unknown colorspace value \(header.colorspace.rawValue)")
+            throw Error.unexpectedValue("Unknown colorspace value \(header.colorspace.rawValue)")
         }
 
         let pixelCount = header.width * header.height
@@ -32,63 +32,26 @@ public enum QoiDecoder {
         var previousPixel = QoiPixel(red: 0, green: 0, blue: 0, alpha: 255)
         var index: [64 of QoiPixel] = .init(repeating: .init())
 
-        while pixelsProduced < pixelCount {
-            let currentByte = try stream.readByte()
+        try pixels.withUnsafeMutableBufferPointer { pixels in
+            while pixelsProduced < pixelCount {
+                let currentByte = try stream.readByte()
 
-            switch currentByte {
-            case QoiStatics.opRgb:
-                previousPixel.red = try stream.readByte()
-                previousPixel.green = try stream.readByte()
-                previousPixel.blue = try stream.readByte()
-
-                pixels[pixelsProduced] = previousPixel
-                pixelsProduced &+= 1
-
-                index[unchecked: previousPixel.hash] = previousPixel
-
-            case QoiStatics.opRgba:
-                previousPixel.red = try stream.readByte()
-                previousPixel.green = try stream.readByte()
-                previousPixel.blue = try stream.readByte()
-                previousPixel.alpha = try stream.readByte()
-
-                pixels[pixelsProduced] = previousPixel
-                pixelsProduced &+= 1
-
-                index[unchecked: previousPixel.hash] = previousPixel
-
-            default:
-                let leadMask = currentByte & 0b1100_0000
-
-                switch leadMask {
-                case QoiStatics.opIndexMask:
-                    let pixel = index[unchecked: Int(currentByte)]
-
-                    pixels[pixelsProduced] = pixel
-                    pixelsProduced &+= 1
-
-                    previousPixel = pixel
-
-                case QoiStatics.opDiffMask:
-                    previousPixel.red   &+= ((currentByte >> 4) & 0b11) &- 2
-                    previousPixel.green &+= ((currentByte >> 2) & 0b11) &- 2
-                    previousPixel.blue  &+= ((currentByte     ) & 0b11) &- 2
+                switch currentByte {
+                case QoiStatics.opRgb:
+                    previousPixel.red = try stream.readByte()
+                    previousPixel.green = try stream.readByte()
+                    previousPixel.blue = try stream.readByte()
 
                     pixels[pixelsProduced] = previousPixel
                     pixelsProduced &+= 1
 
                     index[unchecked: previousPixel.hash] = previousPixel
 
-                case QoiStatics.opLumaMask:
-                    let next = try stream.readByte()
-
-                    let gDiff = (currentByte & 0b0011_1111) &- 32
-                    let drDg  = (next >> 4) & 0b1111
-                    let dbDg  = (next     ) & 0b1111
-
-                    previousPixel.red   &+= gDiff &- 8 &+ drDg
-                    previousPixel.green &+= gDiff
-                    previousPixel.blue  &+= gDiff &- 8 &+ dbDg
+                case QoiStatics.opRgba:
+                    previousPixel.red = try stream.readByte()
+                    previousPixel.green = try stream.readByte()
+                    previousPixel.blue = try stream.readByte()
+                    previousPixel.alpha = try stream.readByte()
 
                     pixels[pixelsProduced] = previousPixel
                     pixelsProduced &+= 1
@@ -96,12 +59,51 @@ public enum QoiDecoder {
                     index[unchecked: previousPixel.hash] = previousPixel
 
                 default:
-                    var run = currentByte &- 0b1011_1111 // Equivalent to: (currentByte & 0b0011_1111) + 1
+                    let leadMask = currentByte & 0b1100_0000
 
-                    while run > 0 {
+                    switch leadMask {
+                    case QoiStatics.opIndexMask:
+                        let pixel = index[unchecked: Int(currentByte)]
+
+                        pixels[pixelsProduced] = pixel
+                        pixelsProduced &+= 1
+
+                        previousPixel = pixel
+
+                    case QoiStatics.opDiffMask:
+                        previousPixel.red   &+= ((currentByte >> 4) & 0b11) &- 2
+                        previousPixel.green &+= ((currentByte >> 2) & 0b11) &- 2
+                        previousPixel.blue  &+= ((currentByte     ) & 0b11) &- 2
+
                         pixels[pixelsProduced] = previousPixel
                         pixelsProduced &+= 1
-                        run -= 1
+
+                        index[unchecked: previousPixel.hash] = previousPixel
+
+                    case QoiStatics.opLumaMask:
+                        let next = try stream.readByte()
+
+                        let gDiff = (currentByte & 0b0011_1111) &- 32
+                        let drDg  = (next >> 4) & 0b1111
+                        let dbDg  = (next     ) & 0b1111
+
+                        previousPixel.red   &+= gDiff &- 8 &+ drDg
+                        previousPixel.green &+= gDiff
+                        previousPixel.blue  &+= gDiff &- 8 &+ dbDg
+
+                        pixels[pixelsProduced] = previousPixel
+                        pixelsProduced &+= 1
+
+                        index[unchecked: previousPixel.hash] = previousPixel
+
+                    default:
+                        var run = currentByte &- 0b1011_1111 // Equivalent to: (currentByte & 0b0011_1111) + 1
+
+                        while run > 0 {
+                            pixels[pixelsProduced] = previousPixel
+                            pixelsProduced &+= 1
+                            run -= 1
+                        }
                     }
                 }
             }
