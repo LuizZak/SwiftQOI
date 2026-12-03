@@ -23,6 +23,8 @@ let package = Package(
             resources: [
                 .copy("TestFixtureImages/dice.png"),
                 .copy("TestFixtureImages/dice.qoi"),
+                .copy("TestFixtureImages/edgecase.png"),
+                .copy("TestFixtureImages/edgecase.qoi"),
                 .copy("TestFixtureImages/kodim10.png"),
                 .copy("TestFixtureImages/kodim10.qoi"),
                 .copy("TestFixtureImages/kodim23.png"),

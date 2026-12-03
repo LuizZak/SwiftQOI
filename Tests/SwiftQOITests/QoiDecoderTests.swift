@@ -6,6 +6,7 @@ import LibPNG
 final class QoiDecoderTests: XCTestCase {
     func testFixtures() throws {
         try assertImages(name: "dice")
+        try assertImages(name: "edgecase")
         try assertImages(name: "kodim10")
         try assertImages(name: "kodim23")
         try assertImages(name: "qoi_logo")

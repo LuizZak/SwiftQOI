@@ -5,4 +5,6 @@ enum QoiStatics {
     static let opDiffMask: UInt8 = 0b0100_0000
     static let opLumaMask: UInt8 = 0b1000_0000
     static let opRunMask: UInt8 = 0b1100_0000
+
+    static let maxPixelCount: UInt32 = 400_000_000
 }

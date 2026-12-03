@@ -27,6 +27,10 @@ public enum QoiDecoder {
         }
 
         let pixelCount = header.width * header.height
+        if pixelCount > QoiStatics.maxPixelCount {
+            throw Error.unexpectedValue("width * height must not exceed \(QoiStatics.maxPixelCount) (found \(pixelCount))")
+        }
+
         var pixelsProduced = 0
         var pixels: [QoiPixel] = Array(repeating: .init(), count: Int(pixelCount))
         var previousPixel = QoiPixel(red: 0, green: 0, blue: 0, alpha: 255)
@@ -102,11 +106,8 @@ public enum QoiDecoder {
                         var run = Int(currentByte &- 0b1011_1111) // Equivalent to: (currentByte & 0b0011_1111) + 1
                         run = min(run, Int(pixelCount) - pixelsProduced)
 
-                        while run > 0 {
-                            pixels[pixelsProduced] = previousPixel
-                            pixelsProduced &+= 1
-                            run -= 1
-                        }
+                        pixels[pixelsProduced..<(pixelsProduced + run)].update(repeating: previousPixel)
+                        pixelsProduced += run
                     }
                 }
             }

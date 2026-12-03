@@ -2,7 +2,7 @@ import Foundation
 
 public enum QoiEncoder {
     /// Attempts to encode a given `QoiImage` into a Data object.
-    public static func encode(_ file: QoiImage) throws -> Data {
+    public static func encode(_ file: QoiImage) throws(QoiStreamError) -> Data {
         guard file.width > 0 && file.height > 0 else {
             throw QoiStreamError.headerWriteFailed("File must have non-zero width and height values")
         }
@@ -14,6 +14,11 @@ public enum QoiEncoder {
         }
         guard QoiHeader.Channels.allCases.contains(file.channels) else {
             throw QoiStreamError.headerWriteFailed("Unknown channel format specifier \(file.channels)")
+        }
+
+        let pixelCount = file.width * file.height
+        if pixelCount > QoiStatics.maxPixelCount {
+            throw QoiStreamError.headerWriteFailed("width * height must not exceed \(QoiStatics.maxPixelCount) (found \(pixelCount))")
         }
 
         let capacity = Int(file.width * file.height) * Int(file.channels.rawValue) + QoiHeader.size + QoiEndMarker.size
