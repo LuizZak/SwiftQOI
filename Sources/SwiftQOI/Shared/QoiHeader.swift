@@ -1,7 +1,7 @@
 import Foundation
 
 /// A Qoi image file header.
-public struct QoiHeader: Sendable {
+public struct QoiHeader: Sendable, BitwiseCopyable {
     public static let size = 14
 
     public typealias MagicBytes = (CUnsignedChar, CUnsignedChar, CUnsignedChar, CUnsignedChar)
@@ -56,11 +56,6 @@ public struct QoiHeader: Sendable {
 
 extension QoiHeader: QoiStreamable {
     func write(to stream: OutputStream) throws {
-        func _writeBytes(_ bytes: [UInt8]) -> Int {
-            stream.write(bytes, maxLength: bytes.count)
-        }
-
-        let expected = 14
         var written: Int = 0
         withUnsafePointer(to: magic) { p in
             p.withMemoryRebound(to: CUnsignedChar.self, capacity: 4) {
@@ -72,8 +67,8 @@ extension QoiHeader: QoiStreamable {
         written += stream.write([channels.rawValue], maxLength: 1)
         written += stream.write([colorspace.rawValue], maxLength: 1)
 
-        if written != expected {
-            throw QoiStreamError.chunkWriteFailed("Expected to write \(expected) bytes but stream reported writing \(written).")
+        if written != Self.size {
+            throw QoiStreamError.chunkWriteFailed("Expected to write \(Self.size) bytes but stream reported writing \(written).")
         }
     }
 
@@ -128,7 +123,7 @@ extension QoiHeader: QoiStreamable {
 
     /// - precondition: `offset + 14 <= bytes.count`
     static func unsafeRead(from bytes: UnsafeBufferPointer<UInt8>, offset: Int) throws -> (Self, bytesRead: Int) {
-        assert(offset + 14 <= bytes.count)
+        assert(offset + Self.size <= bytes.count)
 
         return (
             .init(
@@ -143,14 +138,14 @@ extension QoiHeader: QoiStreamable {
                 channels: .init(rawValue: bytes[offset + 12]),
                 colorspace: .init(rawValue: bytes[offset + 13])
             ),
-            bytesRead: 14
+            bytesRead: Self.size
         )
     }
 }
 
 public extension QoiHeader {
     /// Channels of a Qoi image.
-    struct Channels: RawRepresentable, Hashable, CaseIterable, Sendable {
+    struct Channels: RawRepresentable, Hashable, CaseIterable, Sendable, BitwiseCopyable {
         public var rawValue: UInt8
 
         public init(rawValue: UInt8) {
@@ -171,7 +166,7 @@ public extension QoiHeader {
     }
 
     /// Color space of a Qoi image.
-    struct Colorspace: RawRepresentable, Hashable, Sendable {
+    struct Colorspace: RawRepresentable, Hashable, Sendable, BitwiseCopyable {
         public var rawValue: UInt8
 
         public init(rawValue: UInt8) {

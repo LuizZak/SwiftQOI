@@ -43,9 +43,7 @@ final class BinaryStreamReader {
     ///
     /// - precondition: `numberOfBytes >= 0`
     func advance(_ numberOfBytes: Int) throws(Error) {
-        if position + numberOfBytes > data.endIndex {
-            throw Error.positionOutOfBounds
-        }
+        try ensureCanReadLength(numberOfBytes)
 
         unsafeAdvance(numberOfBytes)
     }
