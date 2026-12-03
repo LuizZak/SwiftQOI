@@ -96,7 +96,7 @@ public enum QoiDecoder {
                     index[unchecked: previousPixel.hash] = previousPixel
 
                 case QoiStatics.opRunMask:
-                    var run = (currentByte & 0b0011_1111) + 1
+                    var run = currentByte &- 0b1011_1111 // Equivalent to: (currentByte & 0b0011_1111) + 1
 
                     while run > 0 {
                         pixels[pixelsProduced] = previousPixel
