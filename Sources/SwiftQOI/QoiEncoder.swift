@@ -21,8 +21,9 @@ public enum QoiEncoder {
             throw QoiStreamError.headerWriteFailed("width * height must not exceed \(QoiStatics.maxPixelCount) (found \(pixelCount))")
         }
 
-        let capacity = Int(file.width * file.height) * Int(file.channels.rawValue) + QoiHeader.size + QoiEndMarker.size
-        var data = Data(capacity: capacity)
+        let capacity = Int(file.width * file.height) * Int(file.channels.rawValue + 1) + QoiHeader.size + QoiEndMarker.size
+        var data: [UInt8] = []
+        data.reserveCapacity(capacity)
 
         let header = QoiHeader(width: file.width, height: file.height, channels: file.channels, colorspace: file.colorspace)
         header.write(to: &data)
@@ -119,12 +120,11 @@ public enum QoiEncoder {
 
         if run > 0 {
             data.append(QoiStatics.opRunMask | (run &- 1))
-            run = 0
         }
 
         let endMarker = QoiEndMarker()
         endMarker.write(to: &data)
 
-        return data
+        return Data(data)
     }
 }
