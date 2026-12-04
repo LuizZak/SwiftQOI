@@ -35,6 +35,45 @@ final class QoiEncoderTests: XCTestCase {
         }
     }
 
+    func testPerformanceProcedural_rgb() throws {
+        let width: UInt32 = 1024
+        let height: UInt32 = 1024
+        let pixels: [QoiPixel] = (0..<Int(width * height)).map { index in
+            QoiPixel(
+                red: UInt8(truncatingIfNeeded: index),
+                green: UInt8(truncatingIfNeeded: index * 3),
+                blue: UInt8(truncatingIfNeeded: index * 5),
+                alpha: 255
+            )
+        }
+        let image = QoiImage(pixels: pixels, width: width, height: height, channels: .rgb, colorspace: .sRGBLinearAlpha)
+
+        measure {
+            do {
+                _ = try QoiEncoder.encode(image)
+            } catch {
+            }
+        }
+    }
+
+    func testPerformanceProcedural_rgba() throws {
+        let width: UInt32 = 1024
+        let height: UInt32 = 1024
+        let pixels: [QoiPixel] = (0..<Int(width * height)).map { index in
+            QoiPixel(
+                red: UInt8(truncatingIfNeeded: index),
+                green: UInt8(truncatingIfNeeded: index * 3),
+                blue: UInt8(truncatingIfNeeded: index * 5),
+                alpha: UInt8(truncatingIfNeeded: index * 11)
+            )
+        }
+        let image = QoiImage(pixels: pixels, width: width, height: height, channels: .rgba, colorspace: .sRGBLinearAlpha)
+
+        measure {
+            _ = try? QoiEncoder.encode(image)
+        }
+    }
+
     // MARK: Test internals
 
     private func assertEncoding(_ nameWithoutExtension: String, file: StaticString = #file, line: UInt = #line) throws {
