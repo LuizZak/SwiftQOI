@@ -31,12 +31,7 @@ public struct QoiHeader: Sendable, BitwiseCopyable {
 
     /// Initializes a QOI file header with the given set of parameters.
     public init(width: UInt32, height: UInt32, channels: Channels, colorspace: Colorspace) {
-        magic = (
-            0x71,
-            0x6F,
-            0x69,
-            0x66
-        )
+        magic = Self.magicBytes
 
         self.width = width
         self.height = height
