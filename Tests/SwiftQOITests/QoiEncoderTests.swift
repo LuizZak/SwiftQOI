@@ -36,6 +36,8 @@ final class QoiEncoderTests: XCTestCase {
     }
 
     func testPerformanceProcedural_rgb() throws {
+        #if !DEBUG
+
         let width: UInt32 = 1024
         let height: UInt32 = 1024
         let pixels: [QoiPixel] = (0..<Int(width * height)).map { index in
@@ -49,14 +51,17 @@ final class QoiEncoderTests: XCTestCase {
         let image = QoiImage(pixels: pixels, width: width, height: height, channels: .rgb, colorspace: .sRGBLinearAlpha)
 
         measure {
-            do {
-                _ = try QoiEncoder.encode(image)
-            } catch {
+            for _ in 0..<10 {
+                _ = try? QoiEncoder.encode(image)
             }
         }
+
+        #endif
     }
 
     func testPerformanceProcedural_rgba() throws {
+        #if !DEBUG
+
         let width: UInt32 = 1024
         let height: UInt32 = 1024
         let pixels: [QoiPixel] = (0..<Int(width * height)).map { index in
@@ -70,8 +75,12 @@ final class QoiEncoderTests: XCTestCase {
         let image = QoiImage(pixels: pixels, width: width, height: height, channels: .rgba, colorspace: .sRGBLinearAlpha)
 
         measure {
-            _ = try? QoiEncoder.encode(image)
+            for _ in 0..<10 {
+                _ = try? QoiEncoder.encode(image)
+            }
         }
+
+        #endif
     }
 
     // MARK: Test internals
