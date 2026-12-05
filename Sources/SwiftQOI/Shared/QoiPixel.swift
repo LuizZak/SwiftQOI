@@ -16,6 +16,7 @@ public struct QoiPixel: Equatable, Codable, Sendable, BitwiseCopyable {
     public var alpha: UInt8
 
     /// Used during decoding/encoding
+    @_transparent
     var hash: Int {
         // Original idea taken from a Rust implementation: https://github.com/aldanor/qoi-rust/blob/81c14c4b637c326a801e40701460b654d46e8fbe/src/pixel.rs#L125
         // credits for the initial idea: @zakarumych
@@ -40,5 +41,48 @@ public struct QoiPixel: Equatable, Codable, Sendable, BitwiseCopyable {
         self.green = green
         self.blue = blue
         self.alpha = alpha
+    }
+
+    @_transparent
+    func encode(to span: inout OutputRawSpan, previousPixel: QoiPixel) {
+        // Fast pixel diff checking path is based on: https://github.com/aldanor/qoi-rust/blob/81c14c4b637c326a801e40701460b654d46e8fbe/src/pixel.rs#L143
+        let vg = green &- previousPixel.green
+        let vg_32 = vg &+ 32
+
+        if vg_32 | 63 == 63 {
+            let vr = red &- previousPixel.red
+            let vb = blue &- previousPixel.blue
+
+            let vg_r = vr &- vg
+            let vg_b = vb &- vg
+
+            let (vr_2, vg_2, vb_2) = (vr &+ 2, vg &+ 2, vb &+ 2)
+
+            if vr_2 | vg_2 | vb_2 | 3 == 3 {
+                let info: UInt8 = (vr_2 << 4) | (vg_2 << 2) | vb_2
+
+                span.append(QoiStatics.opDiffMask | info)
+            } else {
+                let (vg_r_8, vg_b_8) = (vg_r &+ 8, vg_b &+ 8)
+
+                if vg_r_8 | vg_b_8 | 15 == 15 {
+                    let lead: UInt8 = QoiStatics.opLumaMask | vg_32
+                    let trail: UInt8 = vg_r_8 << 4 | vg_b_8
+
+                    span.append(lead)
+                    span.append(trail)
+                } else {
+                    span.append(QoiStatics.opRgb)
+                    span.append(red)
+                    span.append(green)
+                    span.append(blue)
+                }
+            }
+        } else {
+            span.append(QoiStatics.opRgb)
+            span.append(red)
+            span.append(green)
+            span.append(blue)
+        }
     }
 }

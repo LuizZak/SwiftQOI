@@ -101,13 +101,13 @@ final class QoiEncoderTests: XCTestCase {
         let result = try QoiEncoder.encode(qoiImageData)
 
         if qoiFileData.count != result.count {
-            XCTFail("Expected encoding to match decoded data: expected length: \(qoiFileData.count) != result length: \(result.count)")
+            XCTFail("\(nameWithoutExtension): Expected encoding to match decoded data: expected length: \(qoiFileData.count) != result length: \(result.count)")
         } else {
             let areEqual = qoiFileData.elementsEqual(result)
             if !areEqual {
                 for i in 0..<qoiFileData.count {
                     if qoiFileData[i] != result[i] {
-                        XCTFail("Expected encoding to match decoded data: expected[\(i)] != result[\(i)]")
+                        XCTFail("\(nameWithoutExtension): Expected encoding to match decoded data: expected[\(i)] != result[\(i)]")
                         break
                     }
                 }
