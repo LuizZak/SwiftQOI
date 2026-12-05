@@ -15,6 +15,40 @@ final class QoiDecoderTests: XCTestCase {
         try assertImages(name: "wikipedia_008")
     }
 
+    func testDataSlice() throws {
+        let data: Data = Data([
+            0x00, 0x01, 0x02, // Initial padding bytes
+            // Magic bytes
+            0x71,
+            0x6F,
+            0x69,
+            0x66,
+            // Width (big endian)
+            0x00, 0x00, 0x00, 0x01,
+            // Height (big endian)
+            0x00, 0x00, 0x00, 0x01,
+            // Channels
+            0b0000_0100,
+            // Colorspace
+            0b0000_0001,
+            // QOI_OP_RGBA
+            QoiStatics.opRgba, 0x00, 0x01, 0x02, 0x03,
+            // End marker
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
+        ])
+
+        let dataSlice = data[3...]
+
+        print(dataSlice.startIndex, dataSlice[dataSlice.startIndex])
+
+        let image = try QoiDecoder.decode(fromData: dataSlice)
+        XCTAssertEqual(image.width, 1)
+        XCTAssertEqual(image.height, 1)
+        XCTAssertEqual(image.channels, .rgba)
+        XCTAssertEqual(image.colorspace, .allLinear)
+        XCTAssertEqual(image.pixels, [QoiPixel(red: 0, green: 1, blue: 2, alpha: 3)])
+    }
+
     func testPerformance() throws {
         measure {
             do {

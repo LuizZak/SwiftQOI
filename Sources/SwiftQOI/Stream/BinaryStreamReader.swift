@@ -19,7 +19,7 @@ final class BinaryStreamReader {
 
     init(data: Data) {
         self.data = data
-        position = 0
+        position = data.startIndex
     }
 
     /// Attempts to advance the underlying stream by `numberOfBytes`.
@@ -67,7 +67,7 @@ final class BinaryStreamReader {
     }
 
     func readByte() throws(Error) -> UInt8 {
-        guard position < data.count else {
+        guard position < data.endIndex else {
             throw Error.positionOutOfBounds
         }
         defer { position += 1 }
@@ -78,7 +78,7 @@ final class BinaryStreamReader {
     /// cannot read the given length of bytes without passing out of bounds of the
     /// underlying data object.
     private func ensureCanReadLength(_ length: Int) throws(Error) {
-        if self.position + length > self.length {
+        if self.position + length > data.endIndex {
             throw Error.positionOutOfBounds
         }
     }

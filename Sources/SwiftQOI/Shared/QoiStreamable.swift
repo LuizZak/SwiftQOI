@@ -29,7 +29,7 @@ protocol QoiStreamable {
 extension QoiStreamable {
     static func read(from data: Data, offset: Int) throws -> (Self, bytesRead: Int) {
         try data.withUnsafeBytes { pointer in
-            try unsafeRead(from: pointer.bindMemory(to: UInt8.self), offset: offset)
+            try unsafeRead(from: pointer.bindMemory(to: UInt8.self), offset: offset - data.startIndex)
         }
     }
 }
