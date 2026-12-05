@@ -47,6 +47,17 @@ struct QoiEndMarker: QoiStreamable {
         array.append(padding.7)
     }
 
+    func write(to rawSpan: inout OutputRawSpan) {
+        rawSpan.append(padding.0)
+        rawSpan.append(padding.1)
+        rawSpan.append(padding.2)
+        rawSpan.append(padding.3)
+        rawSpan.append(padding.4)
+        rawSpan.append(padding.5)
+        rawSpan.append(padding.6)
+        rawSpan.append(padding.7)
+    }
+
     static func read(from stream: InputStream) throws -> QoiEndMarker {
         var bytes: [UInt8] = .init(repeating: 0, count: 8)
         let length = stream.read(&bytes, maxLength: 8)

@@ -92,6 +92,23 @@ extension QoiHeader: QoiStreamable {
         array.append(colorspace.rawValue)
     }
 
+    func write(to rawSpan: inout OutputRawSpan) {
+        rawSpan.append(magic.0)
+        rawSpan.append(magic.1)
+        rawSpan.append(magic.2)
+        rawSpan.append(magic.3)
+
+        for byte in width.asBytesBigEndian {
+            rawSpan.append(byte)
+        }
+        for byte in height.asBytesBigEndian {
+            rawSpan.append(byte)
+        }
+
+        rawSpan.append(channels.rawValue)
+        rawSpan.append(colorspace.rawValue)
+    }
+
     static func read(from stream: InputStream) throws -> Self {
         var storage: [UInt8] = [
             // Magic bytes

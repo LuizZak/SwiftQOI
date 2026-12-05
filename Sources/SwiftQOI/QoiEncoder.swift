@@ -21,110 +21,110 @@ public enum QoiEncoder {
             throw QoiStreamError.headerWriteFailed("width * height must not exceed \(QoiStatics.maxPixelCount) (found \(pixelCount))")
         }
 
-        let capacity = Int(file.width * file.height) * Int(file.channels.rawValue + 2) + QoiHeader.size + QoiEndMarker.size
-        var data: [UInt8] = []
-        data.reserveCapacity(capacity)
-
-        let header = QoiHeader(width: file.width, height: file.height, channels: file.channels, colorspace: file.colorspace)
-        header.write(to: &data)
-
         let hasAlpha = file.channels == .rgba
         var previousPixel = QoiPixel(red: 0, green: 0, blue: 0, alpha: 255)
         var workingPixel = previousPixel
         var run: UInt8 = 0
         var index: [64 of QoiPixel] = .init(repeating: .init())
 
-        for pixelIndex in 0..<file.pixels.count {
-            let pixel = file.pixels[pixelIndex]
+        let capacity = Int(file.width * file.height) * Int(file.channels.rawValue + 1) + QoiHeader.size + QoiEndMarker.size
 
-            workingPixel.red = pixel.red
-            workingPixel.green = pixel.green
-            workingPixel.blue = pixel.blue
+        let data = Data(rawCapacity: capacity) { pointer in
+            let header = QoiHeader(width: file.width, height: file.height, channels: file.channels, colorspace: file.colorspace)
+            header.write(to: &pointer)
 
-            if hasAlpha {
-                workingPixel.alpha = pixel.alpha
-            }
+            for pixelIndex in 0..<file.pixels.count {
+                let pixel = file.pixels[pixelIndex]
 
-            if workingPixel == previousPixel {
-                run &+= 1
+                workingPixel.red = pixel.red
+                workingPixel.green = pixel.green
+                workingPixel.blue = pixel.blue
 
-                if run == 62 {
-                    data.append(QoiStatics.opRunMask | (run &- 1))
-                    run = 0
-                }
-            } else {
-                if run > 0 {
-                    data.append(QoiStatics.opRunMask | (run &- 1))
-                    run = 0
+                if hasAlpha {
+                    workingPixel.alpha = pixel.alpha
                 }
 
-                let indexHash = workingPixel.hash
+                if workingPixel == previousPixel {
+                    run &+= 1
 
-                if index[unchecked: indexHash] == workingPixel {
-                    data.append(QoiStatics.opIndexMask | UInt8(truncatingIfNeeded: indexHash))
+                    if run == 62 {
+                        pointer.append(QoiStatics.opRunMask | (run &- 1))
+                        run = 0
+                    }
                 } else {
-                    index[unchecked: indexHash] = workingPixel
+                    if run > 0 {
+                        pointer.append(QoiStatics.opRunMask | (run &- 1))
+                        run = 0
+                    }
 
-                    // Fast pixel diff checking path is based on: https://github.com/aldanor/qoi-rust/blob/81c14c4b637c326a801e40701460b654d46e8fbe/src/pixel.rs#L143
-                    if workingPixel.alpha == previousPixel.alpha {
-                        let vg = workingPixel.green &- previousPixel.green
-                        let vg_32 = vg &+ 32
+                    let indexHash = workingPixel.hash
 
-                        if vg_32 | 63 == 63 {
-                            let vr = workingPixel.red &- previousPixel.red
-                            let vb = workingPixel.blue &- previousPixel.blue
+                    if index[unchecked: indexHash] == workingPixel {
+                        pointer.append(QoiStatics.opIndexMask | UInt8(truncatingIfNeeded: indexHash))
+                    } else {
+                        index[unchecked: indexHash] = workingPixel
 
-                            let vg_r = vr &- vg
-                            let vg_b = vb &- vg
+                        // Fast pixel diff checking path is based on: https://github.com/aldanor/qoi-rust/blob/81c14c4b637c326a801e40701460b654d46e8fbe/src/pixel.rs#L143
+                        if workingPixel.alpha == previousPixel.alpha {
+                            let vg = workingPixel.green &- previousPixel.green
+                            let vg_32 = vg &+ 32
 
-                            let (vr_2, vg_2, vb_2) = (vr &+ 2, vg &+ 2, vb &+ 2)
+                            if vg_32 | 63 == 63 {
+                                let vr = workingPixel.red &- previousPixel.red
+                                let vb = workingPixel.blue &- previousPixel.blue
 
-                            if vr_2 | vg_2 | vb_2 | 3 == 3 {
-                                let info: UInt8 = (vr_2 << 4) | (vg_2 << 2) | vb_2
+                                let vg_r = vr &- vg
+                                let vg_b = vb &- vg
 
-                                data.append(QoiStatics.opDiffMask | info)
-                            } else {
-                                let (vg_r_8, vg_b_8) = (vg_r &+ 8, vg_b &+ 8)
+                                let (vr_2, vg_2, vb_2) = (vr &+ 2, vg &+ 2, vb &+ 2)
 
-                                if vg_r_8 | vg_b_8 | 15 == 15 {
-                                    let lead: UInt8 = QoiStatics.opLumaMask | vg_32
-                                    let trail: UInt8 = vg_r_8 << 4 | vg_b_8
+                                if vr_2 | vg_2 | vb_2 | 3 == 3 {
+                                    let info: UInt8 = (vr_2 << 4) | (vg_2 << 2) | vb_2
 
-                                    data.append(lead)
-                                    data.append(trail)
+                                    pointer.append(QoiStatics.opDiffMask | info)
                                 } else {
-                                    data.append(QoiStatics.opRgb)
-                                    data.append(workingPixel.red)
-                                    data.append(workingPixel.green)
-                                    data.append(workingPixel.blue)
+                                    let (vg_r_8, vg_b_8) = (vg_r &+ 8, vg_b &+ 8)
+
+                                    if vg_r_8 | vg_b_8 | 15 == 15 {
+                                        let lead: UInt8 = QoiStatics.opLumaMask | vg_32
+                                        let trail: UInt8 = vg_r_8 << 4 | vg_b_8
+
+                                        pointer.append(lead)
+                                        pointer.append(trail)
+                                    } else {
+                                        pointer.append(QoiStatics.opRgb)
+                                        pointer.append(workingPixel.red)
+                                        pointer.append(workingPixel.green)
+                                        pointer.append(workingPixel.blue)
+                                    }
                                 }
+                            } else {
+                                pointer.append(QoiStatics.opRgb)
+                                pointer.append(workingPixel.red)
+                                pointer.append(workingPixel.green)
+                                pointer.append(workingPixel.blue)
                             }
                         } else {
-                            data.append(QoiStatics.opRgb)
-                            data.append(workingPixel.red)
-                            data.append(workingPixel.green)
-                            data.append(workingPixel.blue)
+                            pointer.append(QoiStatics.opRgba)
+                            pointer.append(workingPixel.red)
+                            pointer.append(workingPixel.green)
+                            pointer.append(workingPixel.blue)
+                            pointer.append(workingPixel.alpha)
                         }
-                    } else {
-                        data.append(QoiStatics.opRgba)
-                        data.append(workingPixel.red)
-                        data.append(workingPixel.green)
-                        data.append(workingPixel.blue)
-                        data.append(workingPixel.alpha)
                     }
                 }
+
+                previousPixel = workingPixel
             }
 
-            previousPixel = workingPixel
+            if run > 0 {
+                pointer.append(QoiStatics.opRunMask | (run &- 1))
+            }
+
+            let endMarker = QoiEndMarker()
+            endMarker.write(to: &pointer)
         }
 
-        if run > 0 {
-            data.append(QoiStatics.opRunMask | (run &- 1))
-        }
-
-        let endMarker = QoiEndMarker()
-        endMarker.write(to: &data)
-
-        return Data(data)
+        return data
     }
 }
