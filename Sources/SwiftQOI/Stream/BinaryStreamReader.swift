@@ -22,18 +22,6 @@ final class BinaryStreamReader {
         position = 0
     }
 
-    /// Changes the read position to a given index into the underlying data object.
-    ///
-    /// Throws an error if the position is out of the range `0...self.length`.
-    ///
-    /// Seeks pointing to the exact end of the stream are allowed but reads from
-    /// that point onwards will throw errors.
-    func seek(_ position: Data.Index) throws(Error) {
-        if position < 0 || position > data.endIndex {
-            throw Error.positionOutOfBounds
-        }
-    }
-
     /// Attempts to advance the underlying stream by `numberOfBytes`.
     ///
     /// Throws an `Error.positionOutOfBounds` error if the advance leads to a
