@@ -21,7 +21,7 @@ public enum QoiEncoder {
             throw QoiStreamError.headerWriteFailed("width * height must not exceed \(QoiStatics.maxPixelCount) (found \(pixelCount))")
         }
 
-        let capacity = Int(file.width * file.height) * Int(file.channels.rawValue + 1) + QoiHeader.size + QoiEndMarker.size
+        let capacity = Int(file.width * file.height) * Int(file.channels.rawValue + 2) + QoiHeader.size + QoiEndMarker.size
         var data: [UInt8] = []
         data.reserveCapacity(capacity)
 
